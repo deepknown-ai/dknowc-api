@@ -6,3 +6,4 @@
 - 包内容：`SKILL.md`、`README.md`、`scripts/`、`reference/`、`config/`、`attribution.json`。
 - 调用来源声明：`channel=github`。
 - 不含用户 API Key；需要深知检索时按 README 的注册流程在本机配置。
+- README 改为产品向说明（能做什么 / 交付物 / 怎么用 / 适用范围）；`SKILL.md` 未改。
