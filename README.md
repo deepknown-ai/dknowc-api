@@ -201,10 +201,10 @@ curl --fail-with-body -sS -X POST 'https://open.dknowc.cn/open-api/maas/dependab
 | 目录 | 原 slug | 中文名 | 版本 | 状态 |
 |---|---|---|---|---|
 | `skills/official-doc-writer/` | dknowc-official-doc-writer | 深知公文写作 | 3.9.19 | ✅ 已入 |
-| `skills/trusted-search-maas/` | dknowc-trusted-search-maas | 深知可信搜索（法律、政策、标准） | 1.8.11 | ✅ 已入 |
-| `skills/ppt-assistant-maas/` | dknowc-ppt-assistant-maas | 深知可信PPT | 1.7.6 | ✅ 已入 |
-| `skills/legal-assistant-maas/` | dknowc-legal-assistant-maas | 深知法律助手 | 1.0.11 | ✅ 已入 |
-| `skills/tax-assistant-maas/` | dknowc-tax-assistant-maas | 深知税务助手 | 1.0.11 | ✅ 已入 |
+| `skills/trusted-search/` | dknowc-trusted-search-maas | 深知可信搜索（法律、政策、标准） | 1.8.11 | ✅ 已入 |
+| `skills/ppt-assistant/` | dknowc-ppt-assistant-maas | 深知可信PPT | 1.7.6 | ✅ 已入 |
+| `skills/legal-assistant/` | dknowc-legal-assistant-maas | 深知法律助手 | 1.0.11 | ✅ 已入 |
+| `skills/tax-assistant/` | dknowc-tax-assistant-maas | 深知税务助手 | 1.0.11 | ✅ 已入 |
 | `skills/life-events-guide/` | life-events-guide | 人生大事办事指南 | 1.0.1 | ✅ 已入 |
 | `skills/office-assistant-skill/` | dknowc-office-assistant-skill | 深知晓办公助手·Skill | 1.6.7 | ✅ 已入 |
 | `skills/mcp/` | dknowc-mcp | MCP 接入 Skill | 1.5.8 | ✅ 已入 |

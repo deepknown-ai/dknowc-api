@@ -4,7 +4,7 @@
 
 ## 2026-12-17 能力形态批量灌入完成
 
-- `skills/` 8 个全部灌入：official-doc-writer 3.9.19 / trusted-search-maas 1.8.11 / ppt-assistant-maas 1.7.6 / legal-assistant-maas 1.0.11 / tax-assistant-maas 1.0.11 / life-events-guide 1.0.1 / office-assistant-skill 1.6.7 / mcp 1.5.8。
+- `skills/` 8 个全部灌入：official-doc-writer 3.9.19 / trusted-search 1.8.11 / ppt-assistant 1.7.6 / legal-assistant 1.0.11 / tax-assistant 1.0.11 / life-events-guide 1.0.1 / office-assistant-skill 1.6.7 / mcp 1.5.8。
 - `agents/office-assistant/`（1.2.12）、`mcp/dknowc-workbench/`（1.10.1）、`dsh-plugins/dsh/`（2.4.2）灌入。
 - 每个 Skill / Agent / MCP / DSH 目录的 README 统一改为产品向模板（一句话 / 能做什么 / 交付物 / 怎么用 / 适用边界 / 技术细节）。
 - `attribution.json` 的 `channel` 统一为 `github`；渠道注册码保持原值不变。

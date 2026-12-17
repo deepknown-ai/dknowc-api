@@ -20,7 +20,7 @@
 
 ## 怎么用
 
-1. 把 `skills/legal-assistant-maas/` 整目录导入 AI 助手。
+1. 把 `skills/legal-assistant/` 整目录导入 AI 助手。
 2. 直接问法条、法律问题或给合同/制度文本；需要检索时首次引导注册并获取本机 Key。
 3. 取答案与报告；点角标回看条文原文。
 

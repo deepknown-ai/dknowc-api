@@ -20,7 +20,7 @@
 
 ## 怎么用
 
-1. 把 `skills/ppt-assistant-maas/` 整目录导入 AI 助手；不支持目录导入时让 Agent 读取 `SKILL.md`。
+1. 把 `skills/ppt-assistant/` 整目录导入 AI 助手；不支持目录导入时让 Agent 读取 `SKILL.md`。
 2. 给主题或材料；需要检索时按引导配置本机 Key；过程中会请你确认检索方案与结构方案两次。
 3. 拿到 `.pptx` 和核验报告；PPT 可在 PowerPoint / WPS 里直接改。
 
