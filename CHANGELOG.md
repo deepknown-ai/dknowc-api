@@ -2,6 +2,13 @@
 
 本仓记录深知 MaaS 公开接口文档与示例的对外可见变化。接口契约以 [docs/apis/all.md](docs/apis/all.md) 与线上文档站为准，接口增减先更新该目录。
 
+## 2026-12-17 增补能力形态目录
+
+- 新增 `skills/`：8 个 Agent Skill 目录（目录名 = 去 `dknowc-` 前缀的 slug）；先提交完整样例 `skills/official-doc-writer/`（深知公文写作 3.9.19），其余 7 个为骨架。
+- 新增 `agents/office-assistant/`、`mcp/dknowc-workbench/`、`dsh-plugins/dsh/` 骨架（下一批灌入）。
+- README 新增「能力形态：Skill / Agent / MCP / DSH 插件」与资产映射表。
+- 新增目录的 `.gitignore` 覆盖 `__pycache__/`、`.DS_Store`、`_backup*/`、`public/` 等。
+
 ## 2026-12-17 首次发布
 
 - 镜像 MaaS 公开接口文档：**27 个接口（7 组）+ `all.md` 总目录**。

@@ -7,7 +7,7 @@
   <img src="https://img.shields.io/badge/License-MIT-yellow" alt="MIT">
 </p>
 
-面向 AI Agent 与应用开发者的深知 MaaS 官方接口文档：**27 个 REST 接口 + 1 个 MCP 服务（9 个工具）**。接口定义、参数与错误语义以本仓文档和线上文档站为准。
+面向 AI Agent 与应用开发者的深知 MaaS 官方接口与能力仓库：**27 个 REST 接口 + 1 个 MCP 服务（9 个工具）+ 8 个 Skill / Agent / DSH 插件**。接口定义、参数与错误语义以本仓文档和线上文档站为准。
 
 ## 项目介绍
 
@@ -20,7 +20,7 @@
 - **MCP 客户端**：把 9 个工具接入支持 HTTP MCP 的客户端；
 - **研究与验证**：查参数、返回字段、错误码、链式依赖与实测注意点。
 
-本仓**不包含服务端实现**。
+本仓**不包含服务端实现**；同时收录 Skill / Agent / MCP / DSH 插件的可交付内容（见「能力形态」）。
 
 ## 能力范围（27 个接口 / 7 组）
 
@@ -108,6 +108,10 @@
 | `docs/apis/` | 27 个接口详细文档 + `all.md` 总目录（7 组） |
 | `docs/auth/apikey.md` | 全局 Key 获取、本机安全配置与错误处理 |
 | `docs/mcp/dknowc-workbench.md` | 深知可信工作台 MCP：端点、传输、鉴权、9 个工具与授权边界 |
+| `skills/` | 8 个 Agent Skill（目录名 = 去 `dknowc-` 前缀的 slug；当前含 1 个完整样例） |
+| `agents/office-assistant/` | 深知晓办公助手 Agent（下一批） |
+| `mcp/dknowc-workbench/` | 深知可信工作台 MCP 资料（与 `docs/mcp/` 的接入文档区分；下一批） |
+| `dsh-plugins/dsh/` | dknowc-dsh DSH 插件（下一批） |
 | `docs/assets/` | 鉴权辅助脚本：`maas-key.mjs`（检查/保存 Key）、`register_key.mjs`（短信注册） |
 | `examples/` | 可直接运行的 curl 示例 |
 | `LICENSE` | MIT |
@@ -177,6 +181,36 @@ curl --fail-with-body -sS -X POST 'https://open.dknowc.cn/open-api/maas/dependab
 | [examples/affairs-query.sh](examples/affairs-query.sh) | 政务事项检索 |
 
 运行前先 `export DKNOWC_API_KEY="sk-..."`，然后 `bash examples/trusted-search.sh`。
+
+
+## 能力形态：Skill / Agent / MCP / DSH 插件
+
+除 REST API 文档外，本仓同时收录深知可信智能在 Agent 生态中的可交付形态。一个目录一个资产，目录名使用去掉 `dknowc-` 前缀的 slug。
+
+| 形态 | 目录 | 说明 |
+|---|---|---|
+| **Skill** | [skills/](skills/) | 8 个 Agent Skill；每个目录自带 `SKILL.md`、`scripts/`、`reference/`、`attribution.json`、`CHANGELOG.md` |
+| **Agent** | [agents/office-assistant/](agents/office-assistant/) | 深知晓办公助手 Agent（六 Skill 编排） |
+| **MCP 服务** | [mcp/dknowc-workbench/](mcp/dknowc-workbench/) | 深知可信工作台 MCP（9 个工具）资料；接入文档见 [docs/mcp/dknowc-workbench.md](docs/mcp/dknowc-workbench.md) |
+| **DSH 插件** | [dsh-plugins/dsh/](dsh-plugins/dsh/) | dknowc-dsh（DeepSeek Harness 插件） |
+
+> 本轮先提交 **1 个完整 Skill 样例**：[skills/official-doc-writer/](skills/official-doc-writer/)（深知公文写作 3.9.19）。其余 7 个 Skill、Agent、MCP、DSH 目录为骨架，下一批灌入。
+
+### 资产映射
+
+| 目录 | 原 slug | 中文名 | 版本 | 状态 |
+|---|---|---|---|---|
+| `skills/official-doc-writer/` | dknowc-official-doc-writer | 深知公文写作 | 3.9.19 | ✅ 完整样例 |
+| `skills/trusted-search-maas/` | dknowc-trusted-search-maas | 深知可信搜索（法律、政策、标准） | 1.8.11 | 下一批 |
+| `skills/ppt-assistant-maas/` | dknowc-ppt-assistant-maas | 深知可信PPT | 1.7.6 | 下一批 |
+| `skills/legal-assistant-maas/` | dknowc-legal-assistant-maas | 深知法律助手 | 1.0.11 | 下一批 |
+| `skills/tax-assistant-maas/` | dknowc-tax-assistant-maas | 深知税务助手 | 1.0.11 | 下一批 |
+| `skills/life-events-guide/` | life-events-guide | 人生大事办事指南 | 1.0.1 | 下一批 |
+| `skills/office-assistant-skill/` | dknowc-office-assistant-skill | 深知晓办公助手·Skill | 1.6.7 | 下一批 |
+| `skills/mcp/` | dknowc-mcp | MCP 接入 Skill | 1.5.8（渠道包，待核对） | 下一批 |
+| `agents/office-assistant/` | dknowc-office-assistant | 深知晓办公助手·Agent | 1.2.12 | 下一批 |
+| `mcp/dknowc-workbench/` | 深知可信工作台 MCP | MCP 服务（9 个工具） | 1.10.1（服务版本，待核对） | 下一批 |
+| `dsh-plugins/dsh/` | dknowc-dsh | 深知晓办公全家桶 DSH 插件 | 2.4.2 | 下一批 |
 
 ## 使用边界与计费
 
