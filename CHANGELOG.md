@@ -2,6 +2,14 @@
 
 本仓记录深知 MaaS 公开接口文档与示例的对外可见变化。接口契约以 [docs/apis/all.md](docs/apis/all.md) 与线上文档站为准，接口增减先更新该目录。
 
+## 2026-12-17 能力形态批量灌入完成
+
+- `skills/` 8 个全部灌入：official-doc-writer 3.9.19 / trusted-search-maas 1.8.11 / ppt-assistant-maas 1.7.6 / legal-assistant-maas 1.0.11 / tax-assistant-maas 1.0.11 / life-events-guide 1.0.1 / office-assistant-skill 1.6.7 / mcp 1.5.8。
+- `agents/office-assistant/`（1.2.12）、`mcp/dknowc-workbench/`（1.10.1）、`dsh-plugins/dsh/`（2.4.2）灌入。
+- 每个 Skill / Agent / MCP / DSH 目录的 README 统一改为产品向模板（一句话 / 能做什么 / 交付物 / 怎么用 / 适用边界 / 技术细节）。
+- `attribution.json` 的 `channel` 统一为 `github`；渠道注册码保持原值不变。
+- 各 Skill 目录补充 MIT `LICENSE`；剔除 tests、内部 CHANGE_log、official-docs、public/<渠道> 副本与缓存文件。
+
 ## 2026-12-17 增补能力形态目录
 
 - 新增 `skills/`：8 个 Agent Skill 目录（目录名 = 去 `dknowc-` 前缀的 slug）；先提交完整样例 `skills/official-doc-writer/`（深知公文写作 3.9.19），其余 7 个为骨架。

@@ -1,0 +1,36 @@
+NOTICE — resources/echarts.custom.min.js 随包第三方组件说明
+============================================================
+
+本文件对应同目录下的 echarts.custom.min.js（由 scripts/chart_embed.py 内联进
+产出物 HTML 使用；独立交付的 HTML 末尾同样携带许可声明注释）。该文件是**定制
+压缩构建**产物，按各上游许可要求随包分发以下许可与声明。
+
+版本核对（2026-10-28 平台反馈五修正，以压缩代码实际导出为准）：
+  · Apache ECharts：**5.5.1**（构建内导出版本号 sM="5.5.1"）
+  · zrender（依赖）：**5.6.0**（ECharts 5.5.1 声明的 dependencies.zrender，
+    构建内 zrender 版本号 oT="5.6.0"——组合为定制构建实际状态）
+
+1. Apache ECharts 5.5.1
+   - 版权：Copyright The Apache Software Foundation 及 Apache ECharts 贡献者
+     （原作 LI Yi 与百度 ECharts 团队，2017 年起捐赠至 Apache 软件基金会孵化）
+   - 许可：Apache License 2.0（全文见同目录 echarts-LICENSE.txt；
+     https://www.apache.org/licenses/LICENSE-2.0）
+   - 项目主页：https://echarts.apache.org
+
+2. zrender 5.6.0（已打包进本文件）
+   - 版权：Copyright (c) 2013, Baidu Inc.（文件内 zrender/lib/zrender.js 模块保留该声明）
+   - 许可：BSD 3-Clause（**全文见同目录 zrender-LICENSE.txt**；
+     https://github.com/ecomfe/zrender/blob/master/LICENSE.txt）
+
+3. tslib（已打包进本文件）
+   - 版权：Copyright (c) Microsoft Corporation.
+   - 许可：Zero-Clause BSD（0BSD，授权文本已保留在文件内 tslib/tslib.es6.js 模块处）
+
+定制与修改说明：
+- 本文件由 Apache ECharts 5.5.1 + 其声明的 zrender 5.6.0 依赖经压缩（minify）
+  生成，供产出物 HTML 离线渲染图表使用；未对上游源代码逻辑做功能修改。
+- 文件内各上游版权与许可标识均予保留（未剥离 banner）。
+- 依据 Apache-2.0 第 4 条与 BSD-3 条款：本包按原样分发上述组件并随附许可
+  全文与本 NOTICE；chart_embed.py 内联时在 HTML 中注入许可横幅与许可声明
+  注释（含 BSD-3 全文），独立交付的 HTML 自带适用许可材料。如后续对本文件
+  做功能修改，须在此处补充修改说明并在修改处标注。

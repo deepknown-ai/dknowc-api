@@ -1,0 +1,59 @@
+{
+  "mcpServers": {
+    "dknowc-mcp": {
+      "type": "http",
+      "url": "https://mcp.dknowc.cn/s6/mcp",
+      "headers": {
+        "Authorization": "Bearer ${MAAS_API_KEY}"
+      },
+      "x-workbuddy": {
+        "displayName": {
+          "zh": "深知可信工作台",
+          "en": "Dknowc Trusted Workbench"
+        },
+        "description": {
+          "zh": "连接后可检索政策法规、标准原文与权威依据（需要深知访问密钥）。",
+          "en": "Connect to search laws, regulations, standards and authoritative sources (requires a Dknowc API key)."
+        },
+        "icon": "./avatars/dknowc-office-assistant.png",
+        "auth": {
+          "type": "token",
+          "tokenSchema": {
+            "title": {
+              "zh": "配置深知访问密钥",
+              "en": "Configure Dknowc API Key"
+            },
+            "description": {
+              "zh": "请输入深知访问密钥（MAAS API Key）。密钥只保存在本机，不会写入对话或日志。",
+              "en": "Enter your Dknowc API key. It is stored locally and never written to chat or logs."
+            },
+            "docUrl": "https://platform.dknowc.cn/",
+            "docLabel": {
+              "zh": "如何获取访问密钥",
+              "en": "How to get a key"
+            },
+            "fields": [
+              {
+                "key": "MAAS_API_KEY",
+                "label": {
+                  "zh": "深知访问密钥",
+                  "en": "Dknowc API Key"
+                },
+                "placeholder": {
+                  "zh": "请输入访问密钥",
+                  "en": "Enter API key"
+                },
+                "type": "password",
+                "required": true,
+                "description": {
+                  "zh": "将写入 Authorization 请求头",
+                  "en": "Injected into the Authorization header"
+                }
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}

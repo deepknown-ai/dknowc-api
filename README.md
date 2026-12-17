@@ -108,10 +108,10 @@
 | `docs/apis/` | 27 个接口详细文档 + `all.md` 总目录（7 组） |
 | `docs/auth/apikey.md` | 全局 Key 获取、本机安全配置与错误处理 |
 | `docs/mcp/dknowc-workbench.md` | 深知可信工作台 MCP：端点、传输、鉴权、9 个工具与授权边界 |
-| `skills/` | 8 个 Agent Skill（目录名 = 去 `dknowc-` 前缀的 slug；当前含 1 个完整样例） |
-| `agents/office-assistant/` | 深知晓办公助手 Agent（下一批） |
-| `mcp/dknowc-workbench/` | 深知可信工作台 MCP 资料（与 `docs/mcp/` 的接入文档区分；下一批） |
-| `dsh-plugins/dsh/` | dknowc-dsh DSH 插件（下一批） |
+| `skills/` | 8 个 Agent Skill（目录名 = 去 `dknowc-` 前缀的 slug） |
+| `agents/office-assistant/` | 深知晓办公助手 Agent（人设/规则/配置） |
+| `mcp/dknowc-workbench/` | 深知可信工作台 MCP 资料（与 `docs/mcp/` 的接入文档区分） |
+| `dsh-plugins/dsh/` | dknowc-dsh DSH 插件（包说明与源码入口） |
 | `docs/assets/` | 鉴权辅助脚本：`maas-key.mjs`（检查/保存 Key）、`register_key.mjs`（短信注册） |
 | `examples/` | 可直接运行的 curl 示例 |
 | `LICENSE` | MIT |
@@ -194,23 +194,23 @@ curl --fail-with-body -sS -X POST 'https://open.dknowc.cn/open-api/maas/dependab
 | **MCP 服务** | [mcp/dknowc-workbench/](mcp/dknowc-workbench/) | 深知可信工作台 MCP（9 个工具）资料；接入文档见 [docs/mcp/dknowc-workbench.md](docs/mcp/dknowc-workbench.md) |
 | **DSH 插件** | [dsh-plugins/dsh/](dsh-plugins/dsh/) | dknowc-dsh（DeepSeek Harness 插件） |
 
-> 本轮先提交 **1 个完整 Skill 样例**：[skills/official-doc-writer/](skills/official-doc-writer/)（深知公文写作 3.9.19）。其余 7 个 Skill、Agent、MCP、DSH 目录为骨架，下一批灌入。
+> 本批已全部灌入：**8 个 Skill + 1 个 Agent + 1 个 MCP 服务 + 1 个 DSH 插件**。Agent 目录只放人设/规则/配置（六个 Skill 源码见 `skills/`）；DSH 插件目录放包说明与源码入口（六个 Skill 随 npm 包安装）。
 
 ### 资产映射
 
 | 目录 | 原 slug | 中文名 | 版本 | 状态 |
 |---|---|---|---|---|
-| `skills/official-doc-writer/` | dknowc-official-doc-writer | 深知公文写作 | 3.9.19 | ✅ 完整样例 |
-| `skills/trusted-search-maas/` | dknowc-trusted-search-maas | 深知可信搜索（法律、政策、标准） | 1.8.11 | 下一批 |
-| `skills/ppt-assistant-maas/` | dknowc-ppt-assistant-maas | 深知可信PPT | 1.7.6 | 下一批 |
-| `skills/legal-assistant-maas/` | dknowc-legal-assistant-maas | 深知法律助手 | 1.0.11 | 下一批 |
-| `skills/tax-assistant-maas/` | dknowc-tax-assistant-maas | 深知税务助手 | 1.0.11 | 下一批 |
-| `skills/life-events-guide/` | life-events-guide | 人生大事办事指南 | 1.0.1 | 下一批 |
-| `skills/office-assistant-skill/` | dknowc-office-assistant-skill | 深知晓办公助手·Skill | 1.6.7 | 下一批 |
-| `skills/mcp/` | dknowc-mcp | MCP 接入 Skill | 1.5.8（渠道包，待核对） | 下一批 |
-| `agents/office-assistant/` | dknowc-office-assistant | 深知晓办公助手·Agent | 1.2.12 | 下一批 |
-| `mcp/dknowc-workbench/` | 深知可信工作台 MCP | MCP 服务（9 个工具） | 1.10.1（服务版本，待核对） | 下一批 |
-| `dsh-plugins/dsh/` | dknowc-dsh | 深知晓办公全家桶 DSH 插件 | 2.4.2 | 下一批 |
+| `skills/official-doc-writer/` | dknowc-official-doc-writer | 深知公文写作 | 3.9.19 | ✅ 已入 |
+| `skills/trusted-search-maas/` | dknowc-trusted-search-maas | 深知可信搜索（法律、政策、标准） | 1.8.11 | ✅ 已入 |
+| `skills/ppt-assistant-maas/` | dknowc-ppt-assistant-maas | 深知可信PPT | 1.7.6 | ✅ 已入 |
+| `skills/legal-assistant-maas/` | dknowc-legal-assistant-maas | 深知法律助手 | 1.0.11 | ✅ 已入 |
+| `skills/tax-assistant-maas/` | dknowc-tax-assistant-maas | 深知税务助手 | 1.0.11 | ✅ 已入 |
+| `skills/life-events-guide/` | life-events-guide | 人生大事办事指南 | 1.0.1 | ✅ 已入 |
+| `skills/office-assistant-skill/` | dknowc-office-assistant-skill | 深知晓办公助手·Skill | 1.6.7 | ✅ 已入 |
+| `skills/mcp/` | dknowc-mcp | MCP 接入 Skill | 1.5.8 | ✅ 已入 |
+| `agents/office-assistant/` | dknowc-office-assistant | 深知晓办公助手·Agent | 1.2.12 | ✅ 已入 |
+| `mcp/dknowc-workbench/` | 深知可信工作台 MCP | MCP 服务（9 个工具） | 1.10.1（服务版本） | ✅ 已入 |
+| `dsh-plugins/dsh/` | dknowc-dsh | 深知晓办公全家桶 DSH 插件 | 2.4.2 | ✅ 已入 |
 
 ## 使用边界与计费
 

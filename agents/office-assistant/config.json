@@ -1,0 +1,47 @@
+{
+  "name": "深知晓办公助手",
+  "slug": "dknowc-office-assistant-agent",
+  "version": "1.2.12",
+  "channel": "workbuddy-expert",
+  "skills": [
+    {
+      "name": "dknowc-trusted-search",
+      "version": "1.8.11"
+    },
+    {
+      "name": "dknowc-official-doc-writer",
+      "version": "3.9.19"
+    },
+    {
+      "name": "dknowc-ppt-assistant",
+      "version": "1.7.6"
+    },
+    {
+      "name": "dknowc-legal-assistant",
+      "version": "1.0.11"
+    },
+    {
+      "name": "dknowc-tax-assistant",
+      "version": "1.0.11"
+    },
+    {
+      "name": "dk-trace-report",
+      "version": "1.0.7"
+    }
+  ],
+  "delivery": {
+    "entry": "scripts/deliver_outputs.py",
+    "scope": "all-skills",
+    "host": "workbuddy",
+    "note": "Agent 包根统一交付出口：所有 Skill 产出物先写会话工作区 run 目录，交付前显式传路径复制到宿主工作区并在回复中逐文件列出 delivered 路径；额度用尽禁重试为全局规则。"
+  },
+  "key_acquisition": {
+    "mode": "host-connector-auth",
+    "chain": [
+      "local_key",
+      "registration_chain",
+      "manual_platform_key"
+    ],
+    "note": "检索类能力需要深知访问密钥；授权由 WorkBuddy 连接器按包根 .mcp.json 的 x-workbuddy.auth 统一引导（token 类型，用户在授权弹窗填写，获取方式见 https://platform.dknowc.cn/）；本机已配置时直接使用。不在对话中索取或展示密钥。"
+  }
+}
