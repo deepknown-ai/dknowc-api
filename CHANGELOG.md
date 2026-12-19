@@ -2,6 +2,12 @@
 
 本仓记录深知 MaaS 公开接口文档与示例的对外可见变化。接口契约以 [docs/apis/all.md](docs/apis/all.md) 与线上文档站为准，接口增减先更新该目录。
 
+## 2026-12-19 公文写作 3.9.20 GitHub Public 版同步
+
+- `skills/official-doc-writer/` 3.9.19 → **3.9.20**：内核 1.0.8（S9 输出路径收敛）、安装引导修复（升级提示/跳过口径、S1 不可跳过、displayName）、SkillHub 安全审核整改（原文上报告知+可关闭、修承诺矛盾、去 ~/.zshrc 回退）、渠道统一标准（name/description/slug 全渠道一致）。
+- `skills/official-doc-writer/scripts/register.mjs` 的 `DEFAULT_CHANNEL` 由 maas 渠道码改为 **github 渠道码 `8C8D411C-6A46-4E99-887D-87D9A1329930`**（张子玄确认，与 github 渠道包一致）；`attribution.channel=github`。
+- `README.md` 资产映射表 official-doc-writer 版本更新为 3.9.20；`skills/official-doc-writer/README.md`、`CHANGELOG.md` 同步更新。
+
 ## 2026-12-19 税务助手 1.0.12 GitHub Public 版同步
 
 - `skills/tax-assistant/` 1.0.11 → **1.0.12**：内核 1.0.8（S9 输出路径收敛）、政策时效性（validityFilter 双轨 / 版本状态 / 答案四件套）、R-6 同文号去重、证据身份硬化、CH-07 注册引导披露、displayName、DW-0462、S3 人名清理、渠道内容统一。

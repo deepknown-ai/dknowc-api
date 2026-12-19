@@ -2,7 +2,7 @@
 
 **给办公室、综合岗、文秘、材料岗和企事业单位用户：把零散想法、会议记录、工作素材变成规范、可修改、能交出去的正式材料；每个政策依据都能点回原文。**
 
-版本 **3.9.19** ｜ 渠道 **GitHub**
+版本 **3.9.20** ｜ 渠道 **GitHub**
 
 ## 能做什么
 
@@ -52,8 +52,8 @@
 - Agent 执行规范与任务路由：见 [`SKILL.md`](SKILL.md)；运行脚本在 `scripts/`，规则、文种标准与示例在 `reference/`，格式配置在 `config/`。
 - 环境依赖：Python 3 + `python-docx` + `requests`；注册取 Key 需要 Node.js 18+。首次使用会执行 `scripts/initialize.py` 检查环境。
 - 检索通道：深知可信搜索（`https://open.dknowc.cn/open-api/maas/dependable/v2/search`），Key 通过 `DKNOWC_API_KEY` 或本机专用配置文件提供。
-- 版本与更新：本目录为 **3.9.19**，变更见 [`CHANGELOG.md`](CHANGELOG.md)。
+- 版本与更新：本目录为 **3.9.20**，变更见 [`CHANGELOG.md`](CHANGELOG.md)。
 
 ## 版本与渠道
 
-当前 GitHub Public 版基于 `3.9.19`。渠道标识 `github`；后续版本与 MaaS 线上版本保持一致。
+当前 GitHub Public 版基于 `3.9.20`。渠道标识 `github`；后续版本与 MaaS 线上版本保持一致。

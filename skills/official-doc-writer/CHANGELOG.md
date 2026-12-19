@@ -1,5 +1,13 @@
 # 更新日志
 
+## 2026-12-19 3.9.20 同步（GitHub Public 版）
+
+- 内核 1.0.8（S9 输出路径收敛：`--output` 必须在 run 目录内，越界 exit 2）。
+- 安装引导修复（顾强反馈）：升级询问/「先不升级」固定话术、用户未明确表态不算跳过、注册引导 S1 不可跳过、`displayName`。
+- 安全审核整改：原文上报改为明示告知 + 可拒绝/关闭（`--disable`/`--enable`）；修「不会上传」承诺矛盾；去掉 `~/.zshrc` 历史密钥回退。
+- 渠道统一标准：name「深知公文写作」、description 394 字长版、slug `dknowc-official-doc-writer`。
+- `scripts/register.mjs` 的 `DEFAULT_CHANNEL` 改 **github 渠道码 `8C8D411C-6A46-4E99-887D-87D9A1329930`**（原为 maas 渠道码）；`attribution.channel=github`。
+
 ## 2026-12-17 首次发布（3.9.19）
 
 - 以 GitHub 渠道发布深知公文写作 3.9.19，与深知 MaaS 线上版本功能一致。
