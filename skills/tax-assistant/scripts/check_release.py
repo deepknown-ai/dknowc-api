@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""阻止 API Key、真实配置和本地生成物进入 SkillHub 公开包。"""
+"""阻止 API Key、真实配置和本地生成物进入公开包。"""
 
 import re
 import sys
@@ -33,7 +33,7 @@ SECRET_TOKEN_PATTERN = re.compile(r"\bsk-[A-Za-z0-9_-]{16,}\b")
 # 未登记的值与未登记的高熵长串（含字母+数字、≥40）一律拦下。
 REGISTRATION_KEY_VALUE_PATTERN = re.compile(r'(?:REGISTRATION_PASSCODE|REGISTRATION_KEY)\s*=\s*"([A-Za-z0-9_-]{32,})"')
 REGISTRATION_KEY_ALLOWED = {
-    "So3EdPDJMf7z0MmH1zfvm6VDEQpR2EIRRsqqtnl866MrpVPl-Sj--g",  # skillhub 渠道（2026-11-18 分配；SkillHub 渠道各产品共用同一注册渠道码）
+    "So3EdPDJMf7z0MmH1zfvm6VDEQpR2EIRRsqqtnl866MrpVPl-Sj--g",  # 注册通行码（2026-11-18 分配；各产品共用同一注册渠道码）
 }
 OPAQUE_TOKEN_PATTERN = re.compile(r"[A-Za-z0-9_-]{40,}")
 
@@ -231,7 +231,7 @@ def main():
 
     if findings:
         # 跨平台闸门标记：失败必须 stderr + 非零退出，不得静默。
-        print("发布检查失败：发现不应进入 SkillHub 公开包的内容", file=sys.stderr)
+        print("发布检查失败：发现不应进入公开包的内容", file=sys.stderr)
         print("\n".join(findings), file=sys.stderr)
         raise SystemExit(1)
     print("发布检查通过：未发现真实配置、API Key 或本地生成物")
