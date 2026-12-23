@@ -73,9 +73,9 @@ python3 {skillDir}/ppt-assistant/scripts/trusted_search.py "检索问题" --sear
 
 ## Step 4 提纲版溯源核验报告（执行过检索时必做）
 
-把提纲固化为**带角标的答案文件**并生成提纲版报告——与成稿版同一渲染内核（上游「溯源核验报告生成器」1.0.6 通用内核 + 本包 `config/trace_report.final.json`）、同一形式，让用户在确认结构方案的同时逐条核验事实依据。编制规范见 [`references/material_usage.md`](../references/material_usage.md) 第三节。
+把提纲固化为**带角标的答案文件**并生成提纲版报告——与成稿版同一渲染内核（上游「溯源核验报告生成器」1.0.9 通用内核 + 本包 `config/trace_report.final.json`）、同一形式，让用户在确认结构方案的同时逐条核验事实依据。编制规范见 [`references/material_usage.md`](../references/material_usage.md) 第三节。
 
-**运行目录（1.7.0 起）**：报告管线把中间产物与报告写在会话工作区的独立运行目录，**不得写进 skill 安装目录**（脚本会直接拒绝）：
+**运行目录（1.7.0 起）**：报告管线把中间产物与报告写在会话工作区的独立运行目录，**不得写进 skill 安装目录**（脚本会直接拒绝）；`--output` 相对名落 `$RUN`，run 外路径一律拒绝（exit 2）：
 
 ```bash
 RUN="${WORKSPACE}/runs/$(date +%Y%m%d-%H%M%S)-<项目短名>"

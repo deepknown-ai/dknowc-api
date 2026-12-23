@@ -34,7 +34,7 @@ from typing import Any, Dict, List
 
 import build_report_input as base
 from source_display import source_identity
-from run_paths import RunPathError, SKILL_ROOT, is_within, resolve_input_path, resolve_run_dir
+from run_paths import RunPathError, resolve_input_path, resolve_output_path, resolve_run_dir
 
 
 def enrich_materials(materials: List[Dict[str, Any]],
@@ -148,20 +148,13 @@ def main() -> int:
     if isinstance(verify_record, dict) and verify_record:
         payload["verifyRecord"] = verify_record
 
-    raw_output = Path(args.output or "input.json").expanduser()
-    if raw_output.is_absolute():
-        output = raw_output.resolve()
-    elif run_dir is not None:
-        output = (run_dir / raw_output).resolve()
-    else:
-        print("错误：相对 --output 必须同时用 --run 指定运行目录", file=sys.stderr)
+    try:
+        # 1.0.8（S9）：改调内核同一 resolve_output_path——允许根＝run 目录（无 --run 时为 cwd）；
+        # run 外绝对路径 / ../ 逃逸一律 RunPathError → exit 2，不建目录、不落盘。
+        output = resolve_output_path(args.output, run_dir, {".json"}, ".json", "input.json")
+    except RunPathError as exc:
+        print(f"错误：{exc}", file=sys.stderr)
         return 2
-    if output.suffix.lower() != ".json":
-        output = output.with_suffix(".json")
-    if output == SKILL_ROOT or is_within(output, SKILL_ROOT):
-        print(f"错误：产物不能写入 Skill 安装目录：{output}", file=sys.stderr)
-        return 2
-
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(json.dumps(payload, ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"已生成通用 JSON：{output}")

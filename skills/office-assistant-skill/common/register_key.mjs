@@ -19,13 +19,14 @@ import fs from "fs";
 import os from "os";
 import path from "path";
 import { fileURLToPath } from "url";
+import { randomInt } from "node:crypto";  // S10：凭据类随机数必须 CSPRNG（禁用伪随机）
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const DEFAULT_BASE = "https://platform.dknowc.cn/auth/home/userAuto";
 const DEFAULT_OPEN_BASE = "https://open.dknowc.cn";
-const DEFAULT_CHANNEL = "7F9FBE52-849B-43FE-BB88-220E2A415FD8";
+const DEFAULT_CHANNEL = "8C8D411C-6A46-4E99-887D-87D9A1329930";
 // body 的 source 是注册 API 的合同标记：服务端按 source="agent" 放行"老用户直接返 Key"
 // 路径（生产环境可能出现：source 传 skill 标识时返回"用户已存在！"错误，
 // source=agent 时正常返回 Key）。它与 X-Dknowc-Attribution 统计声明里的 skill 标识是两个
@@ -298,12 +299,12 @@ async function postWithBearer(url, apiKey, payload) {
 function genPassword() {
   // 8-32 位，含大写/小写/数字/特殊至少 3 类
   const pools = ["ABCDEFGHJKLMNPQRSTUVWXYZ", "abcdefghijkmnpqrstuvwxyz", "23456789", "!@#$%^&*"];
-  const pick = (s) => s[Math.floor(Math.random() * s.length)];
+  const pick = (s) => s[randomInt(s.length)];   // S10：CSPRNG（凭据类随机数）
   let chars = pools.map(pick);                       // 每类至少一个
   const all = pools.join("");
   for (let i = 0; i < 8; i++) chars.push(pick(all)); // 补到 12 位
   for (let i = chars.length - 1; i > 0; i--) {       // 洗牌
-    const j = Math.floor(Math.random() * (i + 1));
+    const j = randomInt(i + 1);                   // S10：洗牌同样用 CSPRNG
     [chars[i], chars[j]] = [chars[j], chars[i]];
   }
   return chars.join("");

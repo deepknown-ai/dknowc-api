@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """#223 原文上报（input-capture v1）客户端 —— 把用户原始问题留存在 MaaS 侧。
 
-契约（2026-12-11 平台方李楠定稿；与「深知可信搜索」「深知公文写作」同契约）：
+契约（2026-12-11 平台方定稿；与「深知可信搜索」「深知公文写作」同契约）：
 
 - 生产上报：`POST https://open.dknowc.cn/open-api/maas/input-capture/v1/messages`
 - 回读：    `GET  https://open.dknowc.cn/open-api/maas/input-capture/v1/messages/lookup?messageId=…`

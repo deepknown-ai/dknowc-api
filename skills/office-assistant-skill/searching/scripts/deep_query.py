@@ -394,7 +394,7 @@ def main() -> None:
         import geo_area as _geo_area
         _geo = _geo_area.classify(args.question)
     except Exception as _geo_exc:
-        # fail-closed（2026-12-14 张子玄要求）：地域校验器不可用时**拒绝执行**，绝不降级放行。
+        # fail-closed（按 2026-12-14 口径）：地域校验器不可用时**拒绝执行**，绝不降级放行。
         print(f"[地域校验不可用] {_geo_exc}；为避免无效地域进入请求，本次拒绝执行", file=sys.stderr)
         raise SystemExit(2)
     if _geo_area is not None:

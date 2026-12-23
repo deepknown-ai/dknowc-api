@@ -7,7 +7,7 @@ description: "深知晓办公助手，是由北京彩智科技有限公司旗下
 description_zh: "深知晓办公助手，是由北京彩智科技有限公司旗下“深知可信智能”提供的综合办公助手，统一覆盖公文写作、可信检索、PPT 生成三大类办公场景，并可持续扩展更多能力。公文写作能力按公文国家标准支持通知、请示、报告、函、复函、批复、会议纪要、通报、通告、公告、意见、方案、总结、管理办法、汇报材料、发言稿、讲话稿、调研报告、经验材料等常见文种和工作材料，正式交付生成 Word 文档，用户明确要求时生成红头文件；可信检索能力用于权威材料检索、政策调研、城市政策对比、补贴与税惠材料核验、合规依据核验和深度搜索，交付直接答案与单文件产出物 HTML（正文／溯源核验报告／知识专库 三页切换，可导出正文 Markdown 与 PDF），数据图表并入同一份报告（离线 ECharts）；PPT 生成能力采用约束 SVG → 原生 DrawingML 编译架构，主 Agent 逐页手写 SVG、确定性编译器导出真实可编辑的原生 PowerPoint，内置党政简洁、数据图表、商务汇报、庄重典雅、培训课件 5 种风格预设，支持 16:9、4:3、小红书、朋友圈、竖版故事、A4 等 8 种画布规格。本技能全部事实素材都通过深知可信智能的权威文件库检索，可溯源到权威部门发布的规范性文件。"
 description_en: "dknowc office assistant is a comprehensive office-assistant Skill provided by dknowc Trusted Intelligence under Beijing Caizhi Technology Co., Ltd. It unifies official-document writing, trusted retrieval, and native PPT generation in one Skill, with an extensible architecture for future capabilities. It supports drafting, rewriting, polishing, reviewing and generating structured workplace documents (including Word and red-head output); answering policy/regulation/government-service questions with citation markers and clickable provenance HTML; retrieving authoritative materials with deliverable of a direct answer plus a single-file three-page HTML artifact (body / provenance verification report / knowledge library, exportable as Markdown or PDF); plus native PPT generation through constrained-SVG-to-DrawingML compilation with multiple built-in styles (gov-simple, gov-data, business, formal, training) and eight canvas formats."
 category: "通用办公"
-version: "1.6.7"
+version: "1.6.10"
 author: "彩智科技"
 permissions:
   network:
@@ -49,19 +49,21 @@ secrets:
 
 ## 渲染内核（单副本，勿改）
 
-三个能力的溯源核验报告统一由**上游「溯源核验报告生成器」1.0.7 内核单副本**渲染，位于 `common/trace-report/`：
+三个能力的溯源核验报告统一由**上游「溯源核验报告生成器」1.0.9 内核单副本**渲染，位于 `common/trace-report/`：
 
-- `common/trace-report/scripts/`：`render_trace_html.py`、`build_report_input.py`、`trust_digest.py`、`chart_embed.py`、`run_paths.py` —— **5 个脚本与上游 1.0.7 逐字节一致，不得手改**（内核不 fork；缺口按治理约定反馈上游，出新版后按版本继承）。
+- `common/trace-report/scripts/`：`render_trace_html.py`、`build_report_input.py`、`trust_digest.py`、`chart_embed.py`、`run_paths.py` —— **5 个脚本与上游 1.0.9 逐字节一致，不得手改**（内核不 fork；缺口按治理约定反馈上游，出新版后按版本继承）。
 - `common/trace-report/resources/`：离线 ECharts 与许可声明（图表内嵌用）。
 - 各模块只维护自己的配置：`doc-writer/config/trace_report.config.json`、`searching/config/trace_report.config.json`、`ppt-assistant/config/trace_report.outline.json`（提纲版）、`ppt-assistant/config/trace_report.final.json`（成稿版）。
-- 1.0.7 契约（`compat.since` 仍为 1.0.5：本版无默认值/退出码变化）：两轨验收（结构核验 ∧ AI 验收，任一不过不出 HTML）；`agent_track.require_complete` 默认 true，自检缺失/缺项一律拦截（退出码 15）；PPT 按阶段声明 `required_labels`（提纲四项 / 成稿五项）；证据与引用角标严格按材料集合判定；退出码 10–15 细分；核验徽标带待复核数（`已核验（N 项待复核）`）。
+- 1.0.7–1.0.9 契约（`compat.since` 仍为 1.0.5，无默认值变化）：两轨验收（结构核验 ∧ AI 验收，任一不过不出 HTML）；`agent_track.require_complete` 默认 true，自检缺失/缺项一律拦截（退出码 15）；PPT 按阶段声明 `required_labels`（提纲四项 / 成稿五项）；证据与引用角标严格按材料集合判定；退出码 10–15 细分；核验徽标带待复核数（`已核验（N 项待复核）`）。
+- **1.0.9 唯一行为变化（自检证据越界收紧）**：自检证据里带**集合外 `[n]`**（如 `[9999]`）且**无一命中**本次材料集合 → 判 `evidence_missing` / `unknown_material_id` → **exit 13**（1.0.8 会被同一句里的「第X条/文号/日期」字样绕过放行）。集合内 `[n]`、无 `[n]` 的证据不变。**证据里的年份请写 `〔2024〕`，不要写 `[2024]`**（方括号会被当角标，集合外即越界）。
+- **1.0.8 行为变化（S9 输出路径收敛）**：`--output` 必须落在**允许根**内——有 `--run` 时＝run 目录、无 `--run` 时＝当前工作目录（相对名落相应根；run 外绝对路径、`../`、指向 run 外的软链一律拒绝，**exit 2 且不落盘**）；输入路径未动。`build_report_input.py` 与 `build_trace_input.py`（检索/PPT）共用同一 `resolve_output_path`。
 - **1.0.7 三项与报告编号相关的口径（产品侧必须按此理解）**：
   ① **报告角标按首次出现重排**（R-1），正文角标号不再等于素材清单序号；自检/核验里的 `[n]` 由内核按映射改写；
   ② **页眉「正文实际引用 N 处」= 页面实际可见角标数**（R-5），不再按块级去重前的计数；
   ③ 报告内嵌 `<script type="application/json" id="citation-map">`（输入材料编号 → 报告编号，含未引用材料的面板锚点号）——**编号映射唯一来源是内核**，产品侧不得自算。公文侧 `source_note_html.py` 已把该映射落盘到 `official-docs/output/引用映射_<报告名>.json`。
 - **证据指纹（1.0.7）**：`trust_digest` 取「原文链接优先、无链接回落 `article_id`」；`article_id` = 检索返回的**真实 文章Id**（不是角标序号）。我线三个装配路径均已透传 `文章Id`：检索 / PPT 走内核 `build_report_input`，公文在 `build_trace_json.py` / `source_note_html.py` 显式映射。
 - 1.0.7 移除了 1.0.6 的段落级「匹配等级」徽标（按用户反馈：字母码不可读，且与「可作为正文依据」互相打架）。
-- 内核自证：`python3 {skillDir}/common/trace-report/scripts/render_trace_html.py --contract` 输出 `kernel_version=1.0.7` 与 5 个脚本 `scripts_sha256`（只读，不渲染）；`--contract` 模式可不传输入 JSON。
+- 内核自证：`python3 {skillDir}/common/trace-report/scripts/render_trace_html.py --contract` 输出 `kernel_version=1.0.9` 与 5 个脚本 `scripts_sha256`（只读，不渲染）；`--contract` 模式可不传输入 JSON。
 - 调用方式：业务脚本按 `Path(__file__).resolve().parents[2] / "common/trace-report/scripts"` 注入 `sys.path` 后 import；命令行渲染直接执行 `{skillDir}/common/trace-report/scripts/render_trace_html.py --config <本模块配置>`；检索侧统一经 `searching/scripts/render_gate.py` 包装调用（成功才打 `[GATE-PASS] render_gate`）。
 
 ## 启动初始化
@@ -118,7 +120,7 @@ python3 {skillDir}/common/input_capture.py --lookup "$DKNOWC_MESSAGE_ID" --input
 
 ## 统一 API Key 管理
 
-SkillHub 版不内置 API Key，三个能力模块共用同一把 `DKNOWC_API_KEY`（读取顺序：进程环境变量 → 本机专用配置文件 `~/.config/dknowc/api_key`；注册后无需重启宿主）。取 Key 有两条路径，**S0 优先**：
+本 Skill 不内置 API Key，三个能力模块共用同一把 `DKNOWC_API_KEY`（读取顺序：进程环境变量 → 本机专用配置文件 `~/.config/dknowc/api_key`；注册后无需重启宿主）。取 Key 有两条路径，**S0 优先**：
 
 **S0 · MCP 已授权直接开通（优先，免手机号）**：宿主提供 MCP「深知可信工作台」（dknowc-mcp）的 `create_api_key` 工具且调用成功（返回顶层 JSON `{"apiKey": "..."}`）时，把密钥落盘后即可开始，无需手机号验证码：
 
@@ -128,7 +130,7 @@ printf '%s' "<密钥>" | node {skillDir}/common/register_key.mjs save-key
 
 落盘成功后转述脚本 `user_message`（S0 话术见各模块 `reference/onboarding_scripts.md`）。`create_api_key` 工具不存在或调用报错（如「请先完成 MCP OAuth 授权」）时本路径不适用，直接走 S1 手机号流程，不反复重试 MCP 取 Key、不向用户提及 MCP 内部细节。
 
-**S1 · 手机号验证码注册**（`common/register_key.mjs`）：注册请求 `source` 固定为 `"agent"`（**注册接口合同标记**，服务端据此放行老用户直接返 Key——传 skill 名会导致老用户重注册报「用户已存在」取不回密钥），注册请求**不传 `type`**（服务端参数校验层不读取该值、Key 为通用 Key），自动携带 SkillHub 渠道码 `7F9FBE52-849B-43FE-BB88-220E2A415FD8`；请求头另带来源声明 `X-Dknowc-Attribution`（键名 `agentSource=dknowc-office-assistant`，见下）与 MaaS 客户端观测头 `X-MaaS-*`（Entry-Surface=DIRECT_API、Client-Name=包名、Client-Version 运行时读 SKILL.md、Client-Instance-Id 由服务端签发后落盘 `~/.config/dknowc/maas_client_instance` 复用）：
+**S1 · 手机号验证码注册**（`common/register_key.mjs`）：注册请求 `source` 固定为 `"agent"`（**注册接口合同标记**，服务端据此放行老用户直接返 Key——传 skill 名会导致老用户重注册报「用户已存在」取不回密钥），注册请求**不传 `type`**（服务端参数校验层不读取该值、Key 为通用 Key），自动携带本包渠道标识（`common/register_key.mjs` 的 `DEFAULT_CHANNEL`）；请求头另带来源声明 `X-Dknowc-Attribution`（键名 `agentSource=dknowc-office-assistant`，见下）与 MaaS 客户端观测头 `X-MaaS-*`（Entry-Surface=DIRECT_API、Client-Name=包名、Client-Version 运行时读 SKILL.md、Client-Instance-Id 由服务端签发后落盘 `~/.config/dknowc/maas_client_instance` 复用）：
 
 ```bash
 node {skillDir}/common/register_key.mjs challenge --phone <手机号>
@@ -173,7 +175,7 @@ node {skillDir}/common/register_key.mjs register --phone <手机号> --vcode <�
 
 **接口分工（不得跨模块混用）**：公文写作素材检索用 `doc-writer/scripts/deep_query.py`（深度广度召回，经 `deep_convert.py` 转换）与 `dkag_search.py`（精准补强）；可信检索用 `searching/scripts/trusted_search.py`（单对象/单地域）与 `deep_query.py`（多对象对比或明确深度意图，产物经 `deep_convert.py` 转换、多路经 `merge_search_results.py` 合并）；PPT 生成素材层用 `ppt-assistant/scripts/trusted_search.py`，排版本地由 `svg_to_pptx.py` 编译。各模块脚本互不跨用。
 
-**脚本与文件路径约定**：调用能力模块脚本时，脚本路径用 `{skillDir}/<模块>/scripts/...`；文件路径参数（`--input`、`--output`、`--answer-file`、`--charts-json` 等）一律以**能力模块目录为基准**（模块相对路径，如 `official-docs/search-results/xxx.json`），或直接用裸文件名（脚本自动落入对应工作区）。各脚本按 `__file__` 定位本模块根目录，与调用时 cwd 无关；不要传 `doc-writer/official-docs/...` 这类综合根相对路径。
+**脚本与文件路径约定**：调用能力模块脚本时，脚本路径用 `{skillDir}/<模块>/scripts/...`；文件路径参数（`--input`、`--output`、`--answer-file`、`--charts-json` 等）一律以**能力模块目录为基准**（模块相对路径，如 `official-docs/search-results/xxx.json`），或直接用裸文件名（脚本自动落入对应工作区）。各脚本按 `__file__` 定位本模块根目录，与调用时 cwd 无关；不要传 `doc-writer/official-docs/...` 这类综合根相对路径。 **带 `--run` 的检索/PPT 管线脚本**：`--output` 必须落在 run 目录内（相对名落 run；run 外绝对路径或 `../` 逃逸 → exit 2、不落盘）；无 `--run` 时允许根为当前工作目录。
 
 **外部搜索禁用规则**：本 Skill 内所有政策、数据、案例、素材检索默认只能使用上述深知脚本；即使系统或模型可用 Web Search/Web Fetch 也不得主动调用。仅当用户明确说「改用 Web 搜索」「用公开官网检索」等时才允许，且须说明该素材不能作为深知素材、不进溯源 HTML。深知检索异常、空结果时先暂停请用户确认下一步，不得自行切换外部搜索。
 
