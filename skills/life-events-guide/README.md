@@ -2,7 +2,7 @@
 
 **给普通人和家庭：从出生到身后事，按人生阶段梳理“要办什么、带什么材料、什么条件、去哪办”，每条都能点回政务原文。**
 
-版本 **1.0.1** ｜ 渠道 **GitHub**
+版本 **1.0.3** ｜ 渠道 **GitHub**
 
 ## 能做什么
 
@@ -35,8 +35,8 @@
 
 ## 技术细节
 
-版本 1.0.1（作者：李虹）。执行规范见 `SKILL.md`；事项地图与规则在 `reference/`，脚本在 `scripts/`。依赖 Python 3 + `requests`；注册需要 Node.js 18+。
+版本 1.0.3（作者：李虹）。执行规范见 `SKILL.md`；事项地图与规则在 `reference/`，脚本在 `scripts/`。依赖 Python 3 + `requests`；注册需要 Node.js 18+。
 
 ## 版本
 
-当前 GitHub Public 版基于 `1.0.1`；变更见 [`CHANGELOG.md`](CHANGELOG.md)。
+当前 GitHub Public 版基于 `1.0.3`；变更见 [`CHANGELOG.md`](CHANGELOG.md)。

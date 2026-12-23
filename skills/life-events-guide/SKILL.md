@@ -5,7 +5,7 @@ display_name: "人生大事办事指南"
 display_name_en: "life events gov affairs guide"
 description: "从出生到身故的全生命周期政务办事指南生成器。当用户问'我要办X''办这件事需要什么材料/条件/流程''结婚/生子/落户/入学/退休/老人身后事要办哪些手续''帮我梳理人生XX阶段的办事清单'时使用。基于深知 MaaS 政务事项接口检索真实事项，取回申请材料、受理条件、办理流程、设定依据等栏目原文，联动关联政策，生成带 [n] 角标、逐条可回看原文的办事指南，并输出含溯源核验报告与知识专库的单文件 HTML：正文页是分阶段办事指南，报告页是两轨核验单（脚本管字面事实，Agent 按既定标准管语义），每个办事条件都能点开核验到政务源原文。内置人生十二阶段事项地图（出生/婴幼儿/入学/升学/就业创业/婚姻生育/住房落户/车辆/税费/退休/老年/身后事），覆盖准生、落户、医保参保、入园入学、身份证、护照、就业登记、社保公积金、创业开公司、结婚离婚、购房登记契税、公租房、驾照上牌、个税汇算、退休养老金、长护险、高龄津贴、身后注销、抚恤金、继承等常见人生事项。"
 category: "office-efficiency"
-version: "1.0.1"
+version: "1.0.3"
 author: "李虹"
 permissions:
   network:
@@ -26,7 +26,7 @@ secrets:
 
 ## 权限说明
 
-本 Skill 访问 `https://open.dknowc.cn/` 调用政务事项接口（检索、栏目、详情、关联政策）；访问 `https://platform.dknowc.cn/` 用于 MaaS 手机号验证码注册取 Key（注册链路复用公司统一参考实现 `scripts/register.mjs`，Node 18+）。运行产物只写入 run 运行目录（Skill 安装目录之外），不写回安装目录。注册成功后 `DKNOWC_API_KEY` 写入本机 Key 专用配置文件（`~/.config/dknowc/api_key`，Windows 为 `%APPDATA%/dknowc/api_key`，纯文本一行、600 权限）；脚本读取顺序为进程环境变量优先、缺失时自动读该文件。Key 不得硬编码、不得写入对外分享的文件、不得在对话中展示完整内容；验证码由用户本人输入，不代输、不转发。
+本 Skill 访问 `https://open.dknowc.cn/` 调用政务事项接口（检索、栏目、详情、关联政策）；访问 `https://platform.dknowc.cn/` 用于 MaaS 手机号验证码注册取 Key（注册链路复用公司统一参考实现 `scripts/register.mjs`，Node 18+）。运行产物只写入 run 运行目录（**不得写到 run 目录之外**），不写回安装目录。注册成功后 `DKNOWC_API_KEY` 写入本机 Key 专用配置文件（`~/.config/dknowc/api_key`，Windows 为 `%APPDATA%/dknowc/api_key`，纯文本一行、600 权限）；脚本读取顺序为进程环境变量优先、缺失时自动读该文件。Key 不得硬编码、不得写入对外分享的文件、不得在对话中展示完整内容；验证码由用户本人输入，不代输、不转发。
 
 ## 启动初始化
 
@@ -45,7 +45,7 @@ secrets:
 
 - Windows 下 `python3` 是商店占位别名（零输出零报错），**必须用 `python`**；零输出不当作成功。
 - 成功判据一律是**退出码 0 且输出含 `[GATE-PASS]`**：initialize、gov_api 各子命令、build_report 都遵守；缺一即视为未通过，换命令重跑或修输入后重跑。
-- run 目录自选（如 `<会话工作区>/runs/<任务名>`），必须在 Skill 安装目录之外；`build_report` 会拒绝渲染落在安装目录里的产物。
+- run 目录自选（如 `<会话工作区>/runs/<任务名>`），必须在 Skill 安装目录之外；`build_report` 会**拒绝把产物写到 run 目录之外**（含 Skill 安装目录）。
 
 ## 工作流（正式任务七步）
 

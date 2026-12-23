@@ -56,7 +56,7 @@ def _read_text(path: Path) -> str:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="装配通用 JSON 并渲染溯源核验报告")
-    parser.add_argument("--run", required=True, help="本次运行目录（Skill 安装目录之外）")
+    parser.add_argument("--run", required=True, help="本次运行目录（不得写到 run 目录之外；Skill 安装目录之外）")
     parser.add_argument("--materials-file", required=True, help="材料清单 JSON（run 目录内文件名或绝对路径）")
     parser.add_argument("--answer-file", required=True, help="指南正文（带 [n] 角标；run 目录内文件名或绝对路径）")
     parser.add_argument("--question", default="", help="用户原始问题")
