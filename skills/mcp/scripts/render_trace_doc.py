@@ -230,12 +230,12 @@ def source_from_article(item: Dict[str, Any], index: int, segment: Optional[Dict
             "未命名来源文章",
         ),
         "agency": first_str(
+            # 来源只认发文机构（1.6.0）：不再接受「数据源」等内部流水/站点标签
+            item.get("发布或实施机构"),
+            item.get("发布机构"),
+            item.get("发布机关"),
             item.get("unit") if not isinstance(item.get("unit"), list) else "、".join(str(x) for x in item.get("unit")[:3]),
             item.get("sourceElement"),
-            item.get("数据源"),
-            item.get("发布或实施机构"),
-            item.get("发布机关"),
-            item.get("来源"),
             vo.get("typeName"),
             vo.get("sourceName"),
         ),

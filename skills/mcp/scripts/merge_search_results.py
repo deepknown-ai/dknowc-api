@@ -146,7 +146,9 @@ def _to_article(item: Dict[str, Any], default_key: str = "") -> Dict[str, Any]:
     """把深度产物条目/可信产物条目归一为检索文章字段（渲染器 source_from_article 契约）。"""
     article = {
         "文章标题": _first_value(item, "文章标题", "title", "标题"),
-        "数据源": _first_value(item, "数据源", "source"),
+        # 发文机构（1.6.0）：来源只认「发布或实施机构」——接口的文章级键名即此。
+        # 不再接受「数据源」（内部流水/站点标签，会污染来源卡），缺失时如实标「未标注机构」。
+        "发布或实施机构": _first_value(item, "发布或实施机构", "发布机构", "发布机关", "issuer"),
         "发布日期": _first_value(item, "发布日期", "date"),
         "发布日期可信度": _first_value(item, "发布日期可信度", "date_confidence"),
         "源网址": _first_value(item, "源网址", "url", "原文链接"),
@@ -413,7 +415,7 @@ def main() -> None:
     # 但问题字面未覆盖的主题。清单 = 机构分布 + 文号 + 涉及金额 + 全量标题，
     # 同时写入 search_meta.pool_summary（供程序复用）并打印到 stdout（供 Agent 扫描）。
     def _art_org(a: Dict[str, Any]) -> str:
-        return str(a.get("数据源") or a.get("发布或实施机构") or "").strip() or "（未标注机构）"
+        return str(a.get("发布或实施机构") or "").strip() or "（未标注机构）"
 
     org_counts: Dict[str, int] = {}
     for a in merged:

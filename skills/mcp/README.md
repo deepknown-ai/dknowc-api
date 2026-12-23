@@ -2,7 +2,7 @@
 
 **给已经在 AI 客户端里接入「深知可信工作台 MCP」的用户：把 MCP 的检索、深度研究、公文大纲能力串成一条可信写作流水线，结果按文件落盘、合并，最后交付三页核验报告。**
 
-版本 **1.5.8** ｜ 渠道 **GitHub**
+版本 **1.7.0** ｜ 渠道 **GitHub**
 
 ## 能做什么
 
@@ -34,8 +34,14 @@
 
 ## 技术细节
 
-版本 1.5.8。执行规范见 `SKILL.md`；脚本在 `scripts/`，规则在 `reference/`，资源在 `resources/`。运行依赖 Python 3；宿主需支持 HTTP MCP。
+版本 1.7.0。执行规范见 `SKILL.md`；脚本在 `scripts/`，规则在 `reference/`，资源在 `resources/`。运行依赖 Python 3；宿主需支持 HTTP MCP。
 
 ## 版本
 
-当前 GitHub Public 版基于 `1.5.8`；变更见 [`CHANGELOG.md`](CHANGELOG.md)。
+当前 GitHub Public 版基于 `1.7.0`；变更见 [`CHANGELOG.md`](CHANGELOG.md)。
+
+## 1.7.0 更新
+
+- 报告内核 1.0.6 → **1.0.9**：1.0.7 移除段落级「匹配等级」徽标、修正引用编号/声明数/证据指纹；1.0.8 输出路径必须落允许根（S9）；1.0.9 自检证据带集合外 `[n]` 且无一命中 → exit 13。
+- `chart_embed.py` 许可增强 fork 在 1.0.9 上重放；`source` 口径统一「来源只认发布或实施机构」。
+- 与 MaaS 渠道 1.7.0 同源（以 WorkBuddy 1.7.0 为底；旧 1.5.8 同源），GitHub 渠道标识 `github`。

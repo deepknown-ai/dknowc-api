@@ -2,6 +2,12 @@
 
 本仓记录深知 MaaS 公开接口文档与示例的对外可见变化。接口契约以 [docs/apis/all.md](docs/apis/all.md) 与线上文档站为准，接口增减先更新该目录。
 
+## 2026-12-23 深知可信工作台 MCP 配套 Skill 1.7.0 GitHub Public 版同步
+
+- `skills/mcp/` 1.5.8 → **1.7.0**：内核 1.0.9（1.0.7 匹配等级移除/指纹、1.0.8 S9 输出路径、1.0.9 自检证据越界 exit 13）；`chart_embed.py` 许可 fork 1.0.9 重放；来源只认发布或实施机构；GitHub 渠道身份（attribution.channel=github）。
+- `README.md` 资产映射表 `skills/mcp` 版本更新为 1.7.0。
+- `mcp/dknowc-workbench/README.md` 服务版本 1.10.1 为当前 serverInfo（未变），本次不改。
+
 ## 2026-12-23 可信PPT 1.7.7 GitHub Public 版同步
 
 - `skills/ppt-assistant/` 1.7.6 → **1.7.7**：渲染内核 1.0.9 rev2（自检证据集合外 `[n]` 拦截）、S9 输出路径收敛（`--output` 不得写到 run 目录之外）、渠道内容统一 + skills-sh→github；WorkBuddy 瘦身版（解压 3,091,588 B 达标）。

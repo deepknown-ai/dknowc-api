@@ -129,7 +129,7 @@ def _rest_article_to_material(article: Dict[str, Any]) -> Dict[str, Any]:
             segments.append({"title": seg.get("标题") or "", "content": seg.get("内容") or ""})
     return {
         "title": article.get("文章标题") or article.get("标题") or "",
-        "source": article.get("数据源") or article.get("发布或实施机构") or "",
+        "source": article.get("发布或实施机构") or article.get("发布机构") or "",
         "date": article.get("发布日期") or "",
         "url": article.get("源网址") or "",
         "snapshot": article.get("screenShotPath") or article.get("快照链接") or "",
@@ -286,7 +286,7 @@ def _material_to_article(material: Dict[str, Any], para_id: int, search_key: str
     article: Dict[str, Any] = {
         "文章标题": title,
         "发布日期": first_value(material, "date", "发布日期"),
-        "数据源": first_value(material, "source", "来源", "unit"),
+        "发布或实施机构": first_value(material, "发布或实施机构", "source", "来源"),
         "段落": paragraphs,
         "类型": classify_article(title, doc_number,
                                  first_value(material, "source", "来源"), paragraphs),

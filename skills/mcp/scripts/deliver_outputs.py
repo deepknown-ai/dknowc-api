@@ -32,8 +32,12 @@ WorkBuddy.app），环境变量与当前目录作为兜底；识别不出时返�
 任何情况下都不会把文件复制到 skill 安装目录自身（含显式 --dest 指向内部时拒绝）。
 
 用法：
-  python3 scripts/deliver_outputs.py <文件1> [文件2 ...] [--dest <目录>]
-  python3 scripts/deliver_outputs.py --probe    # 只输出宿主识别证据，不复制文件
+  python3 scripts/deliver_outputs.py --run <本次任务 run 目录> <文件1> [文件2 ...] [--dest <目录>]
+  python3 scripts/deliver_outputs.py --probe [--run <本次任务 run 目录>]   # 只输出环境证据，不复制文件
+
+交付源口径（2026-12-10 起与内核 1.0.6 对齐）：检索链产物由 render_trace_html.py --run 生成在会话
+run 目录内，交付源只认该目录；公文链因脚本强制 official-docs/output 目录布局，保留为**显式兼容例外**
+（结果里标 legacy_source=true，不隐藏）。
 """
 
 from __future__ import annotations
@@ -47,6 +51,8 @@ import shutil
 import subprocess
 import sys
 from pathlib import Path
+
+from run_paths import RunPathError, resolve_run_dir
 
 SKILL_ROOT = Path(__file__).resolve().parent.parent
 OUTPUT_DIR = SKILL_ROOT / "official-docs" / "output"
@@ -379,18 +385,26 @@ def copy_without_overwrite(src: Path, dest: Path) -> dict:
     }
 
 
-def collect_files(args_files: list[str]) -> list[Path]:
+def collect_files(args_files: list[str], run_dir: Path) -> list[Path]:
     """收集本次任务的交付源文件：必须显式传入，不做任何自动选取。
 
     不再自动挑选 output 目录里"唯一的近期文件"——它可能是其他并行任务留下的
-    产物（2026-10-28 豆包平台反馈③-4）。相对路径按 skill 根目录解析。
+    产物（2026-10-28 平台反馈③-4）。相对路径按 run 目录解析（找不到再回退 skill 根，
+    兼容旧命令）；是否允许作为交付源由 main() 统一校验。
     """
     files = []
     for name in args_files:
         p = Path(name).expanduser()
-        if not p.is_absolute():
-            p = (SKILL_ROOT / p).resolve() if (SKILL_ROOT / p).is_file() else p.resolve()
-        files.append(p)
+        if p.is_absolute():
+            files.append(p.resolve())
+            continue
+        candidate = (run_dir / p).resolve()
+        if candidate.is_file():
+            files.append(candidate)
+        elif (SKILL_ROOT / p).is_file():
+            files.append((SKILL_ROOT / p).resolve())
+        else:
+            files.append(p.resolve())
     return files
 
 
@@ -400,9 +414,33 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="复制本次任务产出物到本次任务的宿主会话工作区（cwd 锚点定位，不猜测、不使用环境变量）")
     parser.add_argument("files", nargs="*",
                         help="本次任务的产出物路径（必传，逐个列出；不做自动选取，避免交付其他任务的产物）")
+    parser.add_argument("--run",
+                        help="本次任务的会话 run 目录（也可用环境变量 DKNOWC_RUN_DIR）；检索链产物必须在该目录内")
     parser.add_argument("--dest", help="宿主工作区目录（探测失败或需要明确指定时使用）")
     parser.add_argument("--probe", action="store_true", help="只输出宿主识别证据，不复制文件")
     args = parser.parse_args()
+
+    # --run：检索链交付源根；不传时看环境变量，两者都没有则报错（不再把 official-docs/output 当默认源）
+    run_value = args.run or os.environ.get("DKNOWC_RUN_DIR", "")
+    run_dir = None
+    run_error = None
+    if run_value:
+        try:
+            run_dir = resolve_run_dir(run_value)
+        except RunPathError as exc:
+            run_error = str(exc)
+    elif not args.probe:
+        run_error = "缺少 --run 参数"
+
+    if run_error and not args.probe:
+        print(json.dumps({
+            "host_env": False, "host": "unknown", "need_run": True,
+            "run_dir": None,
+            "note": (f"{run_error}。请用 --run <本次任务 run 目录> 或环境变量 DKNOWC_RUN_DIR 指定后重跑；"
+                     "检索链报告由 render_trace_html.py --run 生成在该目录内。"),
+            "files": [{"copied": False, "error": "缺少有效的 run 目录"}],
+        }, ensure_ascii=False, indent=2))
+        return 2
 
     host, host_evidence, ancestor_executables = detect_host()
 
@@ -412,6 +450,7 @@ def main() -> int:
         cwd_workspace = cwd_workbuddy_workspace()
         print(json.dumps({
             "probe": True,
+            "run_dir": str(run_dir) if run_dir is not None else None,
             "host": host,
             "host_evidence": host_evidence,
             "ancestor_executables": ancestor_executables,
@@ -426,7 +465,7 @@ def main() -> int:
         return 0
 
     dest, host_env, dest_source, need_dest, candidates = detect_dest(args.dest, host)
-    files = collect_files(args.files)
+    files = collect_files(args.files, run_dir)
 
     results = []
     if need_dest:
@@ -444,8 +483,8 @@ def main() -> int:
         note = (f"未识别宿主环境（非 WorkBuddy / 豆包），交付物保留在 skill 输出目录 {OUTPUT_DIR}，"
                 "不复制到其他位置。")
     elif not files:
-        note = (f"未传入产出物路径。请显式传入本次任务的产出物（位于 {OUTPUT_DIR}/ 的 .html/.docx）"
-                "后重跑；本脚本不自动选取文件，以免把其他任务的产物当作本次交付。")
+        note = (f"未传入产出物路径。请显式传入本次任务的产出物（检索链位于 {run_dir}/，"
+                f"公文链位于 {OUTPUT_DIR}/）后重跑；本脚本不自动选取文件，以免把其他任务的产物当作本次交付。")
         results.append({"copied": False, "error": "未传入产出物路径（本脚本不自动选取文件）"})
     else:
         try:
@@ -473,16 +512,30 @@ def main() -> int:
                               "不得作为交付物展示或复制。"),
                 })
                 continue
+            resolved = src.resolve()
+            source_root = None
             try:
-                src.resolve().relative_to(OUTPUT_DIR.resolve())
+                resolved.relative_to(run_dir)
+                source_root = "run"
             except ValueError:
+                try:
+                    resolved.relative_to(OUTPUT_DIR.resolve())
+                    source_root = "legacy-output"
+                except ValueError:
+                    source_root = None
+            if source_root is None:
                 results.append({
                     "copied": False, "source": str(src),
-                    "error": (f"交付源文件必须位于 {OUTPUT_DIR}/。"
+                    "error": (f"交付源文件必须位于会话 run 目录 {run_dir}/ 内（检索链），"
+                              f"或公文链产物目录 {OUTPUT_DIR}/（显式兼容例外）。"
                               "不得从宿主会话目录或 skill 其它目录直接交付。"),
                 })
                 continue
-            results.append(copy_without_overwrite(src, dest))
+            item = copy_without_overwrite(src, dest)
+            item["source_root"] = source_root
+            if source_root == "legacy-output":
+                item["legacy_source"] = True
+            results.append(item)
         # note 按实际结果生成：交付失败时不得再写"已复制到宿主工作区"
         # （模型最可能转述的就是这句自然语言）
         failed = [r for r in results if not r.get("copied")]
@@ -499,6 +552,8 @@ def main() -> int:
 
     payload = {
         "host_env": host_env,
+        "run_dir": str(run_dir) if run_dir is not None else None,
+        "legacy_source_used": any(r.get("legacy_source") for r in results),
         "host": host,
         "host_evidence": host_evidence,
         "need_dest": need_dest,
