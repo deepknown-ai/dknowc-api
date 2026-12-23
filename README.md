@@ -210,7 +210,7 @@ curl --fail-with-body -sS -X POST 'https://open.dknowc.cn/open-api/maas/dependab
 | `skills/mcp/` | dknowc-mcp | MCP 接入 Skill | 1.7.0 | ✅ 已入 |
 | `agents/office-assistant/` | dknowc-office-assistant | 深知晓办公助手·Agent | 1.2.12 | ✅ 已入 |
 | `mcp/dknowc-workbench/` | 深知可信工作台 MCP | MCP 服务（9 个工具） | 1.10.1（服务版本） | ✅ 已入 |
-| `dsh-plugins/dsh/` | dknowc-dsh | 深知晓办公全家桶 DSH 插件 | 2.4.2 | ✅ 已入 |
+| `dsh-plugins/dsh/` | dknowc-dsh | 深知晓办公全家桶 DSH 插件 | 2.5.0 | ✅ 已入 |
 
 ## 使用边界与计费
 

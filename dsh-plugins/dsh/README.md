@@ -2,7 +2,7 @@
 
 **给用 DeepSeek Harness 的团队：装一个插件，就有六个办公 Skill——查政策、写公文、做 PPT、问法条、算税、出溯源报告——在对话里直接用。**
 
-版本 **2.4.2** ｜ 渠道 **GitHub**
+版本 **2.5.0** ｜ 渠道 **GitHub**
 
 ## 能做什么
 
@@ -35,4 +35,4 @@
 
 ## 技术细节
 
-版本 2.4.2。环境要求：DSH ≥ 0.2.0、Node.js ≥ 24.9、Python 3（PPT 编译依赖用 `uv` 隔离）。插件包含六个 Skill 与 MCP 兜底；npm 包名 `dknowc-dsh`。安装/升级/兼容性见本目录 `README` 与 `package.json`，版本记录见 [`CHANGELOG.md`](CHANGELOG.md)。本目录是插件包的说明与源码入口；六个 Skill 的完整内容随 npm 包 `dknowc-dsh` 安装（仓库内另见 `skills/` 最新版）。
+版本 2.5.0。环境要求：DSH ≥ 0.2.0、Node.js ≥ 24.9、Python 3（PPT 编译依赖用 `uv` 隔离）。插件包含六个 Skill 与 MCP 兜底；npm 包名 `dknowc-dsh`。安装/升级/兼容性见本目录 `README` 与 `package.json`，版本记录见 [`CHANGELOG.md`](CHANGELOG.md)。本目录是插件包的说明与源码入口；六个 Skill 的完整内容随 npm 包 `dknowc-dsh` 安装（仓库内另见 `skills/` 最新版）。
