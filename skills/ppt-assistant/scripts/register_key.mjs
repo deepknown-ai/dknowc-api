@@ -31,7 +31,7 @@ const __dirname = path.dirname(__filename);
 
 const DEFAULT_BASE = "https://platform.dknowc.cn/auth/home/userAuto";
 const DEFAULT_OPEN_BASE = "https://open.dknowc.cn";
-const DEFAULT_CHANNEL = "7F9FBE52-849B-43FE-BB88-220E2A415FD8";
+const DEFAULT_CHANNEL = "8C8D411C-6A46-4E99-887D-87D9A1329930";
 // body 的 source 是注册 API 的合同标记：服务端按 source="agent" 放行"老用户直接返 Key"
 // 路径（生产环境可能出现：source=dknowc-ppt-assistant 时返回"用户已存在！"错误，
 // source=agent 时正常返回 Key）。它与 X-Dknowc-Attribution 统计声明里的 skill 标识是两个

@@ -2,6 +2,11 @@
 
 本仓记录深知 MaaS 公开接口文档与示例的对外可见变化。接口契约以 [docs/apis/all.md](docs/apis/all.md) 与线上文档站为准，接口增减先更新该目录。
 
+## 2026-12-23 可信PPT 1.7.7 GitHub Public 版同步
+
+- `skills/ppt-assistant/` 1.7.6 → **1.7.7**：渲染内核 1.0.9 rev2（自检证据集合外 `[n]` 拦截）、S9 输出路径收敛（`--output` 不得写到 run 目录之外）、渠道内容统一 + skills-sh→github；WorkBuddy 瘦身版（解压 3,091,588 B 达标）。
+- `README.md` 资产映射表 ppt-assistant 版本更新为 1.7.7；`skills/ppt-assistant/README.md`、`CHANGELOG.md` 同步更新。
+
 ## 2026-12-23 可信搜索 1.8.13 GitHub Public 版同步
 
 - `skills/trusted-search/` 1.8.11 → **1.8.13**：内核 1.0.9 rev2（自检证据编号越界）、修合并器丢长稿（段内超集判定加“像标题”前置条件）、渠道内容统一 + skills-sh→github。
