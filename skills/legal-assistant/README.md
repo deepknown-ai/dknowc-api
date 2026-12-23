@@ -2,7 +2,7 @@
 
 **给需要查法条、司法解释、合同或合规依据的人：给出条文原文和条号、当前版本，交付可逐条点回原文的核验报告；不替代律师的法律意见。**
 
-版本 **1.0.11** ｜ 渠道 **GitHub**
+版本 **1.0.12** ｜ 渠道 **GitHub**
 
 ## 能做什么
 
@@ -34,8 +34,8 @@
 
 ## 技术细节
 
-版本 1.0.11（内核 1.0.7）。执行规范见 `SKILL.md`；脚本在 `scripts/`、规则在 `reference/`。依赖 Python 3 + `requests`；注册需要 Node.js 18+。
+版本 1.0.12（内核 1.0.9）。执行规范见 `SKILL.md`；脚本在 `scripts/`、规则在 `reference/`。依赖 Python 3 + `requests`；注册需要 Node.js 18+。
 
 ## 版本
 
-当前 GitHub Public 版基于 `1.0.11`；变更见 [`CHANGELOG.md`](CHANGELOG.md)。
+当前 GitHub Public 版基于 `1.0.12`；变更见 [`CHANGELOG.md`](CHANGELOG.md)。
