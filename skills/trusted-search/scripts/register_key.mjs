@@ -27,7 +27,7 @@ const __dirname = path.dirname(__filename);
 
 const DEFAULT_BASE = "https://platform.dknowc.cn/auth/home/userAuto";
 const DEFAULT_OPEN_BASE = "https://open.dknowc.cn";
-const DEFAULT_CHANNEL = "7F9FBE52-849B-43FE-BB88-220E2A415FD8";
+const DEFAULT_CHANNEL = "8C8D411C-6A46-4E99-887D-87D9A1329930";
 // 2026-11-04：register 请求不再传 type——平台 Key 为通用 Key、与 type 无关
 // （实测不传 type 服务端参数校验照常通过，与带 type 响应一致）。
 // body 的 source 是注册 API 的合同标记：服务端按 source="agent" 放行"老用户直接返 Key"

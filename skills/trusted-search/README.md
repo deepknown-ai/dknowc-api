@@ -2,7 +2,7 @@
 
 **给需要“有依据”的政策、法规、标准和办事咨询的人：一句话问，拿到带原文角标、可逐条点开核验的答案和单文件核验报告，不靠模型记忆。**
 
-版本 **1.8.11** ｜ 渠道 **GitHub**
+版本 **1.8.13** ｜ 渠道 **GitHub**
 
 ## 能做什么
 
@@ -34,8 +34,8 @@
 
 ## 技术细节
 
-版本 1.8.11。Agent 执行规范见 `SKILL.md`；规则与检索策略在 `reference/`，脚本在 `scripts/`。运行依赖 Python 3 + `requests`；注册取 Key 需 Node.js 18+。
+版本 1.8.13。Agent 执行规范见 `SKILL.md`；规则与检索策略在 `reference/`，脚本在 `scripts/`。运行依赖 Python 3 + `requests`；注册取 Key 需 Node.js 18+。
 
 ## 版本
 
-当前 GitHub Public 版基于 `1.8.11`；变更见 [`CHANGELOG.md`](CHANGELOG.md)。
+当前 GitHub Public 版基于 `1.8.13`；变更见 [`CHANGELOG.md`](CHANGELOG.md)。

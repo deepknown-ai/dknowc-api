@@ -37,15 +37,15 @@ REGISTRATION_KEY_ALLOWED = {
     "So3EdPDJMf7z0MmH1zfvm6VDEQpR2EIRRsqqtnl866MrpVPl-Sj--g",  # skillhub 渠道（2026-11-18 分配；可信搜索与公文写作共用同一注册渠道码）
 }
 OPAQUE_TOKEN_PATTERN = re.compile(r"[A-Za-z0-9_-]{40,}")
-# 内部台账编号（内部编号）不得进入公开包——2026-12-10 教训：内核注释/CSS 注释/SKILL.md 里的编号
+# 内部台账编号（DW-xxxx）不得进入公开包——2026-12-10 教训：内核注释/CSS 注释/SKILL.md 里的编号
 # 会随渲染产物或平台文档对外展示（同批：公文 3.9.17 因此被审核驳回）。CHANGE_log 与 tests 豁免。
-# 前后界断言用字母数字（不用 \b）：带圈号形态下 ④ 在 Python 里算单词字符，
+# 前后界断言用字母数字（不用 \b）：`DW-0269④` 这类带圈号形态下 ④ 在 Python 里算单词字符，
 # 用 \b 会在「9 与 ④」之间判为非边界 → 带圈号编号会漏拦（公文 3.9.17 驳回即该形态）。
-INTERNAL_LEDGER_PATTERN = re.compile(r"(?<![A-Za-z0-9])" + "DW" + r"-\d{4}(?!\d)")
+INTERNAL_LEDGER_PATTERN = re.compile(r"(?<![A-Za-z0-9])DW-\d{4}(?!\d)")
 
 
 # 内部台账编号（DW-xxxx）闸门常量（前后界断言；tests/official-docs 豁免；CHANGE_log 由 SKIP_FILES 跳过）
-INTERNAL_LEDGER_PATTERN = re.compile(r"(?<![A-Za-z0-9])" + "DW" + r"-\d{4}(?!\d)")
+INTERNAL_LEDGER_PATTERN = re.compile(r"(?<![A-Za-z0-9])DW-\d{4}(?!\d)")
 LEDGER_EXEMPT_PARTS = {"tests", "official-docs"}
 
 # SKILL.md frontmatter 必须是合法 YAML（审核规则库 v1.7 §4-C6，🔴 阻断级）
