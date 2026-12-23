@@ -7,6 +7,12 @@
 - `skills/tax-assistant/` 1.0.12 → **1.0.13**：内核 1.0.9 rev2、隐私硬拦截、自检证据编号越界拦截、年终奖 bonus、部委前缀/validity 补查、merge 长段保留。
 - `README.md` 资产映射表 tax-assistant 版本更新为 1.0.13；`skills/tax-assistant/README.md`、`CHANGELOG.md` 同步更新。
 
+## 2026-12-23 公文写作 3.9.22 GitHub Public 版同步
+
+- `skills/official-doc-writer/` 3.9.20 → **3.9.22**：修 format_check 缺 python-docx 静默假通过（→ `[DEP-FAIL]` + exit 3）；内核 1.0.9（DW-0489 收编：集合外 `[n]` 证据 → exit 13）。
+- 渠道硬要求保持：name `dknowc-official-doc-writer`、slug 同上、description 394 字。
+- `README.md` 资产映射表 official-doc-writer 版本更新为 3.9.22。
+
 ## 2026-12-19 公文写作 3.9.20 GitHub Public 版同步
 
 - `skills/official-doc-writer/` 3.9.19 → **3.9.20**：内核 1.0.8（S9 输出路径收敛）、安装引导修复（升级提示/跳过口径、S1 不可跳过、displayName）、SkillHub 安全审核整改（原文上报告知+可关闭、修承诺矛盾、去 ~/.zshrc 回退）、渠道统一标准（name/description/slug 全渠道一致）。

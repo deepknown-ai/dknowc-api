@@ -1,5 +1,11 @@
 # 更新日志
 
+## 2026-12-23 3.9.22 同步（GitHub Public 版）
+
+- 修 `format_check` 缺 python-docx 静默假通过 → 缺依赖时 `[DEP-FAIL]` + **exit 3**（新增退出码；不降级、不出 `[FORMAT-PASS]`）。
+- 内核 1.0.9：`has_checkable_element` 收紧（证据带 `[n]` 时至少一个须命中材料集合 → 否则 exit 13 unknown_material_id）。
+- 版本号 3.9.22。
+
 ## 2026-12-19 3.9.20 同步（GitHub Public 版）
 
 - 内核 1.0.8（S9 输出路径收敛：`--output` 必须在 run 目录内，越界 exit 2）。
