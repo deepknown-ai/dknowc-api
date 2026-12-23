@@ -1,5 +1,14 @@
 # 更新日志
 
+## 2026-12-23 更新（1.0.13）
+
+- 报告内核升至 1.0.9 rev2（`--contract` → kernel_version 1.0.9）：自检证据材料编号越界拦截（`[9999] …第一条` 不再放行）。
+- `check_answer.py` 隐私硬拦截：未脱敏 18 位身份证号 / 11 位手机号 → exit 1，`absolute_review` 不可放行。
+- `calc_tax.py` 新增 `--mode bonus --bonus <金额>`：全年一次性奖金单独计税（÷12 月度税率表 7 档 + 速算 + 临界点预警，36,000→1080 / 36,001→3390.10）。
+- `tax_search.py`：`--file` 标题自动剥部委前缀；默认按标题调 `policy-filter` 补 `validityStatus`（`_tax.validity_enrich`，`--no-validity-enrich` 可关）。
+- `merge_search_results.py`：段内超集去重加「多出部分 ≤40 字且无句末标点」前置条件，合法长段不再被当污染丢弃（短段为长段真子集时弃短留长）。
+- 对应包 `dknowc-tax-assistant-github-v1.0.13.zip`（SHA-256 `dd06f4b9c70e5409dffb05f03d597f198af21df556f76eb89b0f509d0bb6fbc9`）。
+
 ## 2026-12-19 更新（1.0.12）
 
 - 内核升至 1.0.8（S9 输出路径收敛：`--output` 必须落在运行目录内，越界 exit 2）。

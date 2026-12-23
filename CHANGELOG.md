@@ -2,6 +2,11 @@
 
 本仓记录深知 MaaS 公开接口文档与示例的对外可见变化。接口契约以 [docs/apis/all.md](docs/apis/all.md) 与线上文档站为准，接口增减先更新该目录。
 
+## 2026-12-23 税务助手 1.0.13 GitHub Public 版同步
+
+- `skills/tax-assistant/` 1.0.12 → **1.0.13**：内核 1.0.9 rev2、隐私硬拦截、自检证据编号越界拦截、年终奖 bonus、部委前缀/validity 补查、merge 长段保留。
+- `README.md` 资产映射表 tax-assistant 版本更新为 1.0.13；`skills/tax-assistant/README.md`、`CHANGELOG.md` 同步更新。
+
 ## 2026-12-19 公文写作 3.9.20 GitHub Public 版同步
 
 - `skills/official-doc-writer/` 3.9.19 → **3.9.20**：内核 1.0.8（S9 输出路径收敛）、安装引导修复（升级提示/跳过口径、S1 不可跳过、displayName）、SkillHub 安全审核整改（原文上报告知+可关闭、修承诺矛盾、去 ~/.zshrc 回退）、渠道统一标准（name/description/slug 全渠道一致）。
