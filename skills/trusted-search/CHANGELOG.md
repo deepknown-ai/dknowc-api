@@ -1,5 +1,13 @@
 # 更新日志
 
+## 2026-12-24 更新（1.9.0）
+
+- **OAuth 正式接入 + 两步确认**：`auth_mode=none` 时先说明并等用户确认（回「好」），确认后的下一轮才运行 `oauth.py login` 打开授权页；OAuth 引导统一称「深知可信知识服务」，5 段口语定稿；免费额度口径为「新用户注册有免费积分，具体以平台页面为准」；手机号/验证码只在无浏览器 / 拒绝 OAuth 回退里提。
+- **内核 1.0.10 rev4（方案 A）**：引用弹窗为「正文引用处完整句 + [n] + 引用计数 → 原文依据 → 上下文（默认折叠）→ 同角标多引用折叠」；无 `<mark>`、无加粗；过程条四步 / Windows UTF-8 等保留。
+- **input-capture OAuth 401 修复**：删除 gateway_key 兜底；OAuth-only 无可用 Key → `skipped_no_capture_key` 不发请求；自动上报补 `version` + `conversationId`。
+- **性能工具**：`--timing`、`search_batch.py`、`search_and_check.py`、`finalize_report.py`。
+- 其它：1.8.15 同号重封内容（MCP 取 Key 仅回退、人名清理等）。
+
 ## 2026-12-23 更新（1.8.13）
 
 - 内核 1.0.9 rev2（`--contract` → kernel_version 1.0.9）：自检证据材料编号越界拦截（集合外 `[n]` 且无一命中 → `evidence_missing` / exit 13）；已含 1.0.8 的 S9 输出路径收敛（`--output` 必须落在 run 目录内）。

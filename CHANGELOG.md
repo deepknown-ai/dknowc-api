@@ -2,6 +2,11 @@
 
 本仓记录深知 MaaS 公开接口文档与示例的对外可见变化。接口契约以 [docs/apis/all.md](docs/apis/all.md) 与线上文档站为准，接口增减先更新该目录。
 
+## 2026-12-24 可信搜索 1.9.0 GitHub Public 版同步
+
+- `skills/trusted-search/` 1.8.13 → **1.9.0**：内核 **1.0.10 rev4（方案 A）**（引用弹窗：正文引用处完整句 → 原文依据 → 上下文折叠 → 同角标多引用折叠，无 mark）；OAuth 正式接入 + 两步确认（先说明→等确认→下一轮 login）；OAuth 引导统一「深知可信知识服务」5 段口语；input-capture OAuth 401 修复（去 gateway_key、OAuth-only skipped、补 version+conversationId）；性能工具 `--timing` / search_batch / search_and_check / finalize_report。
+- `README.md` 资产映射表 trusted-search 版本更新为 1.9.0；`skills/trusted-search/README.md`、`CHANGELOG.md` 同步更新。
+
 ## 2026-12-23 深知可信工作台 MCP 配套 Skill 1.7.0 GitHub Public 版同步
 
 - `skills/mcp/` 1.5.8 → **1.7.0**：内核 1.0.9（1.0.7 匹配等级移除/指纹、1.0.8 S9 输出路径、1.0.9 自检证据越界 exit 13）；`chart_embed.py` 许可 fork 1.0.9 重放；来源只认发布或实施机构；GitHub 渠道身份（attribution.channel=github）。
