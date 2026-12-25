@@ -1,5 +1,13 @@
 # 更新日志
 
+## 2026-12-25 v1.8.0
+
+- **OAuth 授权登录**（新用户默认）：固定 Public Client `dknowc-skill-oauth`、PKCE S256、动态 loopback；`trusted_search.py --auth-mode auto|oauth|api-key`；OAuth 登录态 `~/.config/dknowc/oauth.json`（0600）；老 API Key（`DKNOWC_API_KEY` / 本机 `api_key`）继续有效、不删旧 Key。`initialize.py` 增 `auth_mode` / `oauth` / `oauth_login_command`。
+- **OAuth 话术对齐 trusted-search 1.9.0 定稿**：统一称「深知可信知识服务」；`initialize.guide_message` 口语化 4 段（无 bullet/编号）；新积分口径「开通免费；新用户注册有免费积分（具体以平台页面为准）」；删退路末句；两步确认（先发用户可见说明 → 等用户明确确认 → 下一轮才运行 `oauth.py login`，禁止不解释就弹浏览器）。
+- **input-capture 补齐**：自动带 `version` + `conversationId`；扫描 key 顺序 `DKNOWC_INPUT_CAPTURE_KEY` → `DKNOWC_GLOBAL_API_KEY` → `DKNOWC_API_KEY` → `~/.config/dknowc/api_key`（不读 gateway_key）；OAuth-only 无 key 记录 `skipped_no_capture_key` 且不发请求。
+- **渲染内核升级 1.0.10 rev4（方案 A）**：`render_trace_html.py` 232,128 B / `dc899b1b…`（引用弹窗：正文引用处完整句 `data-claim` → 原文依据 → 可折叠上下文 → 同角标其它引用折叠；无 `<mark>`）；其余 4 个内核脚本与 1.0.10 锁版一致。
+- 保留 1.7.8 快修与 1.7.9 合规修正（人名清理、隐私披露等）。
+
 ## 2026-12-23 v1.7.7
 
 - 渲染内核 1.0.8 → **1.0.9 rev2**：自检证据带材料集合外 `[n]` 且无一命中 → 判不可回查（`exit 13` / `evidence_missing`）；`--contract` → 1.0.9；5 脚本与锁版逐字节一致。
