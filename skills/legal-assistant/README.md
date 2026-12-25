@@ -2,7 +2,7 @@
 
 **给需要查法条、司法解释、合同或合规依据的人：给出条文原文和条号、当前版本，交付可逐条点回原文的核验报告；不替代律师的法律意见。**
 
-版本 **1.0.12** ｜ 渠道 **GitHub**
+版本 **1.1.0** ｜ 渠道 **GitHub**
 
 ## 能做什么
 
@@ -21,10 +21,10 @@
 ## 怎么用
 
 1. 把 `skills/legal-assistant/` 整目录导入 AI 助手。
-2. 直接问法条、法律问题或给合同/制度文本；需要检索时首次引导注册并获取本机 Key。
+2. 直接问法条、法律问题或给合同/制度文本；需要检索时按提示完成 OAuth 授权登录（新用户默认），也可沿用本机 API Key 回退。
 3. 取答案与报告；点角标回看条文原文。
 
-> 法律检索需要 API Key；Key 只存本机。
+> 法律检索支持 OAuth 授权登录（默认）与旧 API Key 回退；凭证只存本机。
 
 ## 适用 / 不适用
 
@@ -34,8 +34,8 @@
 
 ## 技术细节
 
-版本 1.0.12（内核 1.0.9）。执行规范见 `SKILL.md`；脚本在 `scripts/`、规则在 `reference/`。依赖 Python 3 + `requests`；注册需要 Node.js 18+。
+版本 1.1.0（内核 1.0.10 rev4）。执行规范见 `SKILL.md`；脚本在 `scripts/`、规则在 `reference/`。依赖 Python 3 + `requests`；注册需要 Node.js 18+。
 
 ## 版本
 
-当前 GitHub Public 版基于 `1.0.12`；变更见 [`CHANGELOG.md`](CHANGELOG.md)。
+当前 GitHub Public 版基于 `1.1.0`；变更见 [`CHANGELOG.md`](CHANGELOG.md)。

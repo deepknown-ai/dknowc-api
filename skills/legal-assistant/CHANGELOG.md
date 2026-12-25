@@ -1,5 +1,13 @@
 # 更新日志
 
+## 2026-12-25 v1.1.0
+
+- **OAuth 授权登录（默认）/ 旧 API Key 回退**：固定 Public Client `dknowc-skill-oauth`、PKCE S256、动态 loopback、共享 `~/.config/dknowc/oauth.json`；`--auth-mode auto|oauth|api-key`。
+- OAuth 引导话术对齐 trusted 1.9.0：先说明 → 用户回「好」→ 下一轮才 `oauth.py login`（禁止同轮说明+login）。
+- **input-capture 升级**：`version` + `conversationId`；OAuth-only 无 Key 记 `skipped_no_capture_key`（不发 401）；删 gateway_key 读取。
+- **内核 1.0.10 rev4**（方案 A 上下对照卡引用弹窗）；001–004 `ret` 1→0 兼容，001 接口失败不再谎报「未找到」。
+- 含 1.0.13 反馈快修（多地域/属地反问/附件兜底/金额算例/日期归一/控制台 UTF-8 等）与 1.0.14 OAuth 审核复核修正。
+
 ## 2026-12-23 v1.0.12
 
 - 内核 1.0.7 → 1.0.9：S9 输出路径收敛（`--output` 不得写到 run 目录之外；越界 exit 2）、自检证据越界修复（集合外 `[n]` → evidence_missing）。

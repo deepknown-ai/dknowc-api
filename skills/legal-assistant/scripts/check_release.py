@@ -23,7 +23,7 @@ SKIP_FILES = set()
 BANNED_FILES = {"config.ini", "_meta.json", "config.ini.example", "CHANGE_log.md"}
 BANNED_ARTIFACT_NAMES = {".DS_Store"}
 BANNED_ARTIFACT_SUFFIXES = {".pyc", ".pyo"}
-BANNED_TERMS: tuple = ()  # 内部客户名单不随公开包分发
+BANNED_TERMS: tuple = ("\u674e\u6960",)  # 平台方人名统一清（2026-12-18 口径）：含该人名的字面量不得入包（unicode 转义免自匹配）
 ALLOWED_API_KEY_VALUES = {"", "your_api_key_here", "你的深知可信搜索 API Key", "你的深知搜索 API Key"}
 API_KEY_PATTERN = re.compile(r"(?im)^\s*api_key[^\S\r\n]*=[^\S\r\n]*([^\s#;]+)[^\S\r\n]*$")
 SECRET_TOKEN_PATTERN = re.compile(r"\bsk-[A-Za-z0-9_-]{16,}\b")
