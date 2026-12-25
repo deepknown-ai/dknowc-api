@@ -2,6 +2,11 @@
 
 本仓记录深知 MaaS 公开接口文档与示例的对外可见变化。接口契约以 [docs/apis/all.md](docs/apis/all.md) 与线上文档站为准，接口增减先更新该目录。
 
+## 2026-12-25 税务助手 1.1.0 GitHub Public 版同步
+
+- `skills/tax-assistant/` 1.0.13 → **1.1.0**：报告内核 **1.0.10 rev4（方案 A）**（引用弹窗：正文引用处完整句 → 原文依据 → 上下文折叠 → 同角标多引用折叠，无 mark）；OAuth 正式接入（PKCE + 动态 loopback、`--auth-mode auto|oauth|api-key`、`oauth.json` 0600、老 API Key 回退不删）；OAuth 话术对齐 trusted 1.9.0（统一「深知可信知识服务」、口语 4 段/两步确认/删末句/新积分口径+注销披露）；input-capture 补齐（version/conversationId 自动、专用 Key 顺序、去 gateway_key、OAuth-only skipped_no_capture_key）；policy-filter/versions/content ret 0/1 兼容；12366 外部网页标题/正文清洗、咨询答复仅参考不可作正文依据；merge 外部不同 URL 不近似误并。
+- `README.md` 资产映射表 tax-assistant 版本更新为 1.1.0；`skills/tax-assistant/README.md`、`CHANGELOG.md` 同步更新。
+
 ## 2026-12-25 可信PPT 1.8.0 GitHub Public 版同步
 
 - `skills/ppt-assistant/` 1.7.7 → **1.8.0**：**OAuth 授权登录**（新用户默认；PKCE S256 + 动态 loopback；`trusted_search.py --auth-mode auto|oauth|api-key`；`oauth.json` 0600；老 API Key 回退不删）；**OAuth 话术对齐 trusted 1.9.0**（统一称「深知可信知识服务」、口语化、新积分口径、删退路末句、两步确认）；**input-capture 补齐**（`version` + `conversationId` 自动；key 顺序 + 不读 gateway_key；OAuth-only → `skipped_no_capture_key`）；**内核 1.0.10 rev4**（方案 A 引用弹窗，`render_trace_html.py` `dc899b1b…`，5/5 一致）。

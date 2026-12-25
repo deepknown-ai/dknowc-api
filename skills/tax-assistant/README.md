@@ -2,7 +2,7 @@
 
 **给企业财务和个人办税：查个税、增值税、企业所得税、征管、税收优惠和社保政策的原文，锁定适用年度与文号，算税额与滞纳金，交付可逐条核验的报告；不替代税务师意见和申报代理。**
 
-版本 **1.0.13** ｜ 渠道 **GitHub**
+版本 **1.1.0** ｜ 渠道 **GitHub**
 
 ## 能做什么
 
@@ -34,8 +34,8 @@
 
 ## 技术细节
 
-版本 1.0.13（内核 1.0.9）。执行规范见 `SKILL.md`；规则在 `reference/`，脚本在 `scripts/`。依赖 Python 3 + `requests`；注册需要 Node.js 18+。
+版本 1.1.0（内核 1.0.10 rev4）。执行规范见 `SKILL.md`；规则在 `reference/`，脚本在 `scripts/`。依赖 Python 3 + `requests`；注册需要 Node.js 18+。
 
 ## 版本
 
-当前 GitHub Public 版基于 `1.0.13`；变更见 [`CHANGELOG.md`](CHANGELOG.md)。
+当前 GitHub Public 版基于 `1.1.0`；变更见 [`CHANGELOG.md`](CHANGELOG.md)。

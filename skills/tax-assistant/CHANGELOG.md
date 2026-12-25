@@ -1,5 +1,15 @@
 # 更新日志
 
+## 2026-12-25 更新（1.1.0）
+
+- 报告内核升至 **1.0.10 rev4（方案 A）**（`--contract` → kernel_version 1.0.10）：引用弹窗改为上下对照卡（正文引用处完整句 → 原文依据 → 上下文默认折叠 → 同角标多引用折叠，无 `<mark>` 黄底/加粗）；保留 0511 过程条四步、0512 弹窗片段（含 rev2 markdown 修复）、0525 UTF-8；撤回 0513/0526（知识专库恢复 1.0.9 默认展示）。其余 4 内核同 rev1。
+- **OAuth 正式接入**：`oauth.py` 授权码 + PKCE S256 + 固定 Public Client `dknowc-skill-oauth` + 动态 loopback；`auth.py`/`tax_client.py` Bearer 分流；`tax_search.py`/`initialize.py` 新增 `--auth-mode auto|oauth|api-key`（`DKNOWC_AUTH_MODE` 同义）；老 API Key 继续可用（不强制迁移）。OAuth 失效时回退本机 api_key。
+- **OAuth 话术对齐 trusted 1.9.0 定稿**：统一称「深知可信知识服务」；`initialize.guide_message` 改口语 4 段（价值 → 开通免费 / 新用户注册有免费积分（具体以平台页面为准）→「同意的话回我一句『好』」→ 浏览器授权页点「同意」）；删末句、清 10 万积分旧数字；**先说明 → 等用户明确确认 → 下一轮才 `oauth.py login`**；补回 CH-07 注销披露（platform.dknowc.cn 账号设置注销账号 / 删除 `~/.config/dknowc/api_key` / `oauth.py logout`）。
+- **input-capture 补齐**：`report` 自动带 `version`（SKILL frontmatter）+ `conversationId`（显式 → `DKNOWC_CONVERSATION_ID` → `DSH_SESSION_ID` → `CODEBUDDY_SESSION_ID` → 空）；key 顺序 `DKNOWC_INPUT_CAPTURE_KEY → DKNOWC_GLOBAL_API_KEY → DKNOWC_API_KEY → ~/.config/dknowc/api_key → 无`；删除 gateway_key/api_key fallback；OAuth-only 无 Key → `skipped_no_capture_key`（不发请求、不再 401）。
+- **policy-data ret 兼容（2026-12-25 接口调整）**：`tax_client.py` policy-filter / policy-versions / policy-content 成功判定改 `code==200 and ret in (0,1)`（实测 ret=0 成功、旧 ret=1 仍认；失败 ret=-1/code400 仍抛 `TaxApiError`，不吞「未找到」）；SKILL 接口口径同步。
+- **外部网页清洗 + 12366 咨询答复降级（2026-12-25 实测）**：新增 `web_clean.py`，`tax_search`/`websearch_convert` 对 webSearch 整页长标题取「留言时间/咨询时间/提问时间」前短题（无则数据源+日期兜底）、正文剥站点导航/页脚 chrome（保留答复正文/免责声明）；`source_cards` 将 12366 留言答复识为 `咨询答复`，`可引用=false` + 不可引用原因（保留 政府网站/公开网络·官方）；`verify_claims` 拒 direct 引用咨询答复；`merge_search_results` 外部不同规范化 URL 不做句指纹近似去重（修复 10 条 12366 问答误并 2 卡）；新增 `tax_report_input.py` 包装内核 `build_report_input`（内核不改）补不可引用原因，chat 答复仅作参考线索。
+- 对应包 `dknowc-tax-assistant-github-v1.1.0.zip`（SHA-256 `455c5177fb7e440520d5bd7391e028d597c6cc064a8e9a3f6dd8ca812f63ae02`）。
+
 ## 2026-12-23 更新（1.0.13）
 
 - 报告内核升至 1.0.9 rev2（`--contract` → kernel_version 1.0.9）：自检证据材料编号越界拦截（`[9999] …第一条` 不再放行）。
