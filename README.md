@@ -200,7 +200,7 @@ curl --fail-with-body -sS -X POST 'https://open.dknowc.cn/open-api/maas/dependab
 
 | 目录 | 原 slug | 中文名 | 版本 | 状态 |
 |---|---|---|---|---|
-| `skills/official-doc-writer/` | dknowc-official-doc-writer | 深知公文写作 | 3.10.0 | ✅ 已入 |
+| `skills/official-doc-writer/` | dknowc-official-doc-writer | 深知公文写作 | 3.10.1 | ✅ 已入 |
 | `skills/trusted-search/` | dknowc-trusted-search-maas | 深知可信搜索（法律、政策、标准） | 1.9.0 | ✅ 已入 |
 | `skills/ppt-assistant/` | dknowc-ppt-assistant-maas | 深知可信PPT | 1.8.0 | ✅ 已入 |
 | `skills/legal-assistant/` | dknowc-legal-assistant-maas | 深知法律助手 | 1.1.0 | ✅ 已入 |
