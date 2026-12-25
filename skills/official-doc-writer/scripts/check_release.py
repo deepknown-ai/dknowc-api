@@ -4,6 +4,14 @@
 阻止客户信息、API Key、本地生成物与内部台账编号进入公开包；同时校验 SKILL.md frontmatter 可解析。
 """
 
+import sys as _sys
+
+if hasattr(_sys.stdout, "reconfigure"):
+    _sys.stdout.reconfigure(encoding="utf-8")
+    if hasattr(_sys.stderr, "reconfigure"):
+        _sys.stderr.reconfigure(encoding="utf-8")
+
+
 import re
 from pathlib import Path
 
@@ -28,6 +36,8 @@ BANNED_BINARY_SUFFIXES = {
 # 不用 \\bDW-\\d{4}\\b：维护侧常把编号与圈号连写（如「DW-四位数字」后紧跟 ④），
 # 而 ④ 被 Python 视为单词字符，\\b 在该位置不成立 → 会漏判，本次阻断正是这种形态。
 INTERNAL_LEDGER_PATTERN = re.compile(r"(?<![A-Za-z0-9])DW-\d{4}(?!\d)")
+# 平台方联系人姓名不得进入公开包（2026-12-24 OAuth 清名口径；unicode 转义，防本文件自身被拦）
+PLATFORM_NAME_PATTERN = re.compile("\u674e\u6960")
 # 豁免只管不进包的地方：CHANGE_log.md 已在 SKIP_FILES（构建器也排除），
 # tests / official-docs 不进公开包，其中的历史编号是追溯依据，不在此项管辖范围。
 LEDGER_EXEMPT_PARTS = {"tests", "official-docs"}
@@ -216,6 +226,8 @@ def main():
             for term in banned_terms:
                 if term in line:
                     findings.append(f"{path.relative_to(SKILL_ROOT)}:{line_number}: {term}")
+            for match in PLATFORM_NAME_PATTERN.finditer(line):
+                findings.append(f"{path.relative_to(SKILL_ROOT)}:{line_number}: 平台方联系人姓名不得进入公开包")
             # 内部台账编号不得进入公开包（SKILL.md 等随包文档同样在扫描范围内）
             if not (LEDGER_EXEMPT_PARTS & set(path.relative_to(SKILL_ROOT).parts)):
                 for match in INTERNAL_LEDGER_PATTERN.finditer(line):

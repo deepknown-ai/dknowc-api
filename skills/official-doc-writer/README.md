@@ -2,7 +2,7 @@
 
 **给办公室、综合岗、文秘、材料岗和企事业单位用户：把零散想法、会议记录、工作素材变成规范、可修改、能交出去的正式材料；每个政策依据都能点回原文。**
 
-版本 **3.9.22** ｜ 渠道 **GitHub**
+版本 **3.10.0** ｜ 渠道 **GitHub**
 
 ## 能做什么
 
@@ -31,7 +31,7 @@
 
 1. **装**：把 `skills/official-doc-writer/` 整个目录导入你的 AI 助手（支持 Skill 的宿主，如 WorkBuddy、DeepSeek Harness 等）。如果宿主不支持目录导入，直接把这句话发给助手：
    > 请读取 https://github.com/deepknown-ai/dknowc-api 的 skills/official-doc-writer/SKILL.md，并按其中流程帮我写材料。
-2. **用**：直接说你要写什么、给谁看、有哪些素材；需要引用政策依据时会自动检索。第一次检索会引导你用手机号注册并获取本机 Key（Key 只保存在本机，不需要贴进对话）。
+2. **用**：直接说你要写什么、给谁看、有哪些素材；需要引用政策依据时会自动检索。第一次检索会先向你说明并征得同意，然后在浏览器打开「深知可信知识服务」授权页，点「同意」即可（不用在对话里发手机号或验证码）；也可用手机号注册获取本机 Key。凭证只保存在本机，不需要贴进对话。
 3. **拿**：从对话里取 Word 或 HTML 文件；打开报告页，点角标即可回看原文。
 
 > 不涉及检索的写作（简单通知、改写润色、只生成 Word）**不需要 Key**；需要“查依据/查最新政策”时才需要注册，注册后无需重启。
@@ -51,9 +51,9 @@
 
 - Agent 执行规范与任务路由：见 [`SKILL.md`](SKILL.md)；运行脚本在 `scripts/`，规则、文种标准与示例在 `reference/`，格式配置在 `config/`。
 - 环境依赖：Python 3 + `python-docx` + `requests`；注册取 Key 需要 Node.js 18+。首次使用会执行 `scripts/initialize.py` 检查环境。
-- 检索通道：深知可信搜索（`https://open.dknowc.cn/open-api/maas/dependable/v2/search`），Key 通过 `DKNOWC_API_KEY` 或本机专用配置文件提供。
-- 版本与更新：本目录为 **3.9.22**，变更见 [`CHANGELOG.md`](CHANGELOG.md)。
+- 检索通道：深知可信搜索（`https://open.dknowc.cn/open-api/maas/dependable/v2/search`）；凭证支持 OAuth 授权登录（新用户默认，`~/.config/dknowc/oauth.json`）与 `DKNOWC_API_KEY` / 本机 `api_key` 旧凭证回退。
+- 版本与更新：本目录为 **3.10.0**，变更见 [`CHANGELOG.md`](CHANGELOG.md)。
 
 ## 版本与渠道
 
-当前 GitHub Public 版基于 `3.9.22`。渠道标识 `github`；后续版本与 MaaS 线上版本保持一致。
+当前 GitHub Public 版基于 `3.10.0`。渠道标识 `github`；后续版本与 MaaS 线上版本保持一致。

@@ -1,5 +1,15 @@
 # 更新日志
 
+## 2026-12-25 3.10.0 同步（GitHub Public 版）
+
+- **OAuth 授权登录**（新用户默认）：`oauth.py login` 浏览器授权（PKCE S256，固定 Public Client），`~/.config/dknowc/oauth.json` 0600、refresh 自动轮换；老 `DKNOWC_API_KEY` 回退不删。`--auth-mode auto|oauth|api-key`；`initialize` 新增 `auth_mode` 等字段。
+- OAuth 引导两步走：先发说明（统一称「深知可信知识服务」）→ 用户回「好」→ 下一轮才 login；首屏不发退路话术；浏览器未弹出给授权 URL。
+- 内核 1.0.10 rev4（过程条四步可展开、角标弹窗被引句+上下句高亮、Windows UTF-8；恢复 1.0.9 默认展示）。
+- 0390/0391 文种感知：会议纪要不再按法定公文要文末署名/日期；非机关文书 docx 字体/右缩进降 warn。
+- 反馈 22 条集中修复（0440 研究报告误判、0536 占位署名、0537 红头决定、0571 单篇全引用、0525 Windows GBK、0389 联系人占位、0439 研究资料 gate 等）。
+- input-capture：payload 增 `version` / `conversationId`；Key 顺序 `DKNOWC_INPUT_CAPTURE_KEY` → `DKNOWC_GLOBAL_API_KEY` → `DKNOWC_API_KEY` → 本机 api_key；OAuth-only 无 Key 跳过（不发 401）。
+- 版本号 3.10.0（= 原 3.9.25 内容改号）。
+
 ## 2026-12-23 3.9.22 同步（GitHub Public 版）
 
 - 修 `format_check` 缺 python-docx 静默假通过 → 缺依赖时 `[DEP-FAIL]` + **exit 3**（新增退出码；不降级、不出 `[FORMAT-PASS]`）。
