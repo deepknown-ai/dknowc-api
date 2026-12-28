@@ -7,7 +7,7 @@ description: "深知晓办公助手，是由北京彩智科技有限公司旗下
 description_zh: "深知晓办公助手，是由北京彩智科技有限公司旗下“深知可信智能”提供的综合办公助手，统一覆盖公文写作、可信检索、PPT 生成三大类办公场景，并可持续扩展更多能力。公文写作能力按公文国家标准支持通知、请示、报告、函、复函、批复、会议纪要、通报、通告、公告、意见、方案、总结、管理办法、汇报材料、发言稿、讲话稿、调研报告、经验材料等常见文种和工作材料，正式交付生成 Word 文档，用户明确要求时生成红头文件；可信检索能力用于权威材料检索、政策调研、城市政策对比、补贴与税惠材料核验、合规依据核验和深度搜索，交付直接答案与单文件产出物 HTML（正文／溯源核验报告／知识专库 三页切换，可导出正文 Markdown 与 PDF），数据图表并入同一份报告（离线 ECharts）；PPT 生成能力采用约束 SVG → 原生 DrawingML 编译架构，主 Agent 逐页手写 SVG、确定性编译器导出真实可编辑的原生 PowerPoint，内置党政简洁、数据图表、商务汇报、庄重典雅、培训课件 5 种风格预设，支持 16:9、4:3、小红书、朋友圈、竖版故事、A4 等 8 种画布规格。本技能全部事实素材都通过深知可信智能的权威文件库检索，可溯源到权威部门发布的规范性文件。"
 description_en: "dknowc office assistant is a comprehensive office-assistant Skill provided by dknowc Trusted Intelligence under Beijing Caizhi Technology Co., Ltd. It unifies official-document writing, trusted retrieval, and native PPT generation in one Skill, with an extensible architecture for future capabilities. It supports drafting, rewriting, polishing, reviewing and generating structured workplace documents (including Word and red-head output); answering policy/regulation/government-service questions with citation markers and clickable provenance HTML; retrieving authoritative materials with deliverable of a direct answer plus a single-file three-page HTML artifact (body / provenance verification report / knowledge library, exportable as Markdown or PDF); plus native PPT generation through constrained-SVG-to-DrawingML compilation with multiple built-in styles (gov-simple, gov-data, business, formal, training) and eight canvas formats."
 category: "通用办公"
-version: "1.6.10"
+version: "1.6.12"
 author: "彩智科技"
 permissions:
   network:
@@ -15,11 +15,13 @@ permissions:
     - "https://platform.dknowc.cn/"
   local_read:
     - "本 Skill 的 common、config 等规则与配置文件"
+    - "共享 OAuth 登录态 ~/.config/dknowc/oauth.json（同 client dknowc-skill-oauth，多 Skill 共用）与其锁文件 oauth.lock"
     - "各能力模块（doc-writer、searching、ppt-assistant）的脚本、标准、契约和参考资料文件"
     - "ppt-assistant/projects/ 项目工作区中的内容包、SVG 与素材"
   local_write:
     - "本地初始化状态文件"
-    - "本机专用配置文件 ~/.config/dknowc/api_key 中的 DKNOWC_API_KEY（注册成功后自动写入）"
+    - "本机专用配置文件 ~/.config/dknowc/api_key 中的 DKNOWC_API_KEY（注册成功后自动写入；OAuth 不删）"
+    - "共享 OAuth 登录态 ~/.config/dknowc/oauth.json 与 ~/.config/dknowc/oauth.lock（OAuth login/refresh/logout 时写入）"
     - "用户明确授权保存的写作偏好与个人素材库（仅本机）"
     - "生成的 Word 文档、PPT 演示文稿、可信核验报告与搜索结果中间文件"
     - "ppt-assistant/projects/ 项目目录（内容包、SVG、图片、质检报告、导出产物）"
@@ -49,13 +51,14 @@ secrets:
 
 ## 渲染内核（单副本，勿改）
 
-三个能力的溯源核验报告统一由**上游「溯源核验报告生成器」1.0.9 内核单副本**渲染，位于 `common/trace-report/`：
+三个能力的溯源核验报告统一由**上游「溯源核验报告生成器」1.0.10 内核单副本**渲染，位于 `common/trace-report/`：
 
-- `common/trace-report/scripts/`：`render_trace_html.py`、`build_report_input.py`、`trust_digest.py`、`chart_embed.py`、`run_paths.py` —— **5 个脚本与上游 1.0.9 逐字节一致，不得手改**（内核不 fork；缺口按治理约定反馈上游，出新版后按版本继承）。
+- `common/trace-report/scripts/`：`render_trace_html.py`、`build_report_input.py`、`trust_digest.py`、`chart_embed.py`、`run_paths.py` —— **5 个脚本与上游 1.0.10 逐字节一致，不得手改**（内核不 fork；缺口按治理约定反馈上游，出新版后按版本继承）。
 - `common/trace-report/resources/`：离线 ECharts 与许可声明（图表内嵌用）。
 - 各模块只维护自己的配置：`doc-writer/config/trace_report.config.json`、`searching/config/trace_report.config.json`、`ppt-assistant/config/trace_report.outline.json`（提纲版）、`ppt-assistant/config/trace_report.final.json`（成稿版）。
-- 1.0.7–1.0.9 契约（`compat.since` 仍为 1.0.5，无默认值变化）：两轨验收（结构核验 ∧ AI 验收，任一不过不出 HTML）；`agent_track.require_complete` 默认 true，自检缺失/缺项一律拦截（退出码 15）；PPT 按阶段声明 `required_labels`（提纲四项 / 成稿五项）；证据与引用角标严格按材料集合判定；退出码 10–15 细分；核验徽标带待复核数（`已核验（N 项待复核）`）。
-- **1.0.9 唯一行为变化（自检证据越界收紧）**：自检证据里带**集合外 `[n]`**（如 `[9999]`）且**无一命中**本次材料集合 → 判 `evidence_missing` / `unknown_material_id` → **exit 13**（1.0.8 会被同一句里的「第X条/文号/日期」字样绕过放行）。集合内 `[n]`、无 `[n]` 的证据不变。**证据里的年份请写 `〔2024〕`，不要写 `[2024]`**（方括号会被当角标，集合外即越界）。
+- 1.0.7–1.0.10 契约（`compat.since` 仍为 1.0.5，无默认值变化）：两轨验收（结构核验 ∧ AI 验收，任一不过不出 HTML）；`agent_track.require_complete` 默认 true，自检缺失/缺项一律拦截（退出码 15）；PPT 按阶段声明 `required_labels`（提纲四项 / 成稿五项）；证据与引用角标严格按材料集合判定；退出码 10–15 细分；核验徽标带待复核数（`已核验（N 项待复核）`）。
+- **1.0.9 行为变化（自检证据越界收紧）**：自检证据里带**集合外 `[n]`**（如 `[9999]`）且**无一命中**本次材料集合 → 判 `evidence_missing` / `unknown_material_id` → **exit 13**（1.0.8 会被同一句里的「第X条/文号/日期」字样绕过放行）。集合内 `[n]`、无 `[n]` 的证据不变。**证据里的年份请写 `〔2024〕`，不要写 `[2024]`**（方括号会被当角标，集合外即越界）。
+- **1.0.10（rev3 终版）渲染层变化（判定/编号/指纹/配置/退出码语义不变）**：① 过程条四步可展开（各带明细）+ 表头「已核验/核验未通过」徽标 +「查看检索记录」按钮；② 角标弹窗只展示**被引句+上句+下句**（被引句高亮；含 Markdown 修复，不露 `**`/表格管道），完整来源卡收进折叠区；③ `ensure_utf8_stdio()`：Windows 管道 stdout/stderr 统一 UTF-8（Linux/macOS 不变）。**1.0.10 rev3 已回退**早版对专库的折叠/短摘：知识专库已引用卡摘录默认展开、未引用材料全量段落、未引用区默认 open（恢复 1.0.9 展示；无 sc-details/sc-brief）。
 - **1.0.8 行为变化（S9 输出路径收敛）**：`--output` 必须落在**允许根**内——有 `--run` 时＝run 目录、无 `--run` 时＝当前工作目录（相对名落相应根；run 外绝对路径、`../`、指向 run 外的软链一律拒绝，**exit 2 且不落盘**）；输入路径未动。`build_report_input.py` 与 `build_trace_input.py`（检索/PPT）共用同一 `resolve_output_path`。
 - **1.0.7 三项与报告编号相关的口径（产品侧必须按此理解）**：
   ① **报告角标按首次出现重排**（R-1），正文角标号不再等于素材清单序号；自检/核验里的 `[n]` 由内核按映射改写；
@@ -63,7 +66,7 @@ secrets:
   ③ 报告内嵌 `<script type="application/json" id="citation-map">`（输入材料编号 → 报告编号，含未引用材料的面板锚点号）——**编号映射唯一来源是内核**，产品侧不得自算。公文侧 `source_note_html.py` 已把该映射落盘到 `official-docs/output/引用映射_<报告名>.json`。
 - **证据指纹（1.0.7）**：`trust_digest` 取「原文链接优先、无链接回落 `article_id`」；`article_id` = 检索返回的**真实 文章Id**（不是角标序号）。我线三个装配路径均已透传 `文章Id`：检索 / PPT 走内核 `build_report_input`，公文在 `build_trace_json.py` / `source_note_html.py` 显式映射。
 - 1.0.7 移除了 1.0.6 的段落级「匹配等级」徽标（按用户反馈：字母码不可读，且与「可作为正文依据」互相打架）。
-- 内核自证：`python3 {skillDir}/common/trace-report/scripts/render_trace_html.py --contract` 输出 `kernel_version=1.0.9` 与 5 个脚本 `scripts_sha256`（只读，不渲染）；`--contract` 模式可不传输入 JSON。
+- 内核自证：`python3 {skillDir}/common/trace-report/scripts/render_trace_html.py --contract` 输出 `kernel_version=1.0.10` 与 5 个脚本 `scripts_sha256`（只读，不渲染）；`--contract` 模式可不传输入 JSON。
 - 调用方式：业务脚本按 `Path(__file__).resolve().parents[2] / "common/trace-report/scripts"` 注入 `sys.path` 后 import；命令行渲染直接执行 `{skillDir}/common/trace-report/scripts/render_trace_html.py --config <本模块配置>`；检索侧统一经 `searching/scripts/render_gate.py` 包装调用（成功才打 `[GATE-PASS] render_gate`）。
 
 ## 启动初始化
@@ -74,7 +77,7 @@ secrets:
 python3 {skillDir}/common/initialize.py
 ```
 
-`initialize.py` 输出**契约 v2**：13 个必选键——`ready`（基础链路就绪，**与有没有 Key 无关**）、`blocking_issues`、`api_key_configured`、`api_key_source`、`api_key_env`、`api_key_hint`、`search_ready`（检索链路就绪）、`search_blocking_issues`、`search_note`、`guide_message`、`maas_platform_url`、`python_executable`、`gate_pass`。脚本**成功执行即打印** `[GATE-PASS] initialize: 执行完成`（不论 `ready`/`search_ready` 真假）；**标记只证明脚本执行成功，环境是否就绪以 JSON 的 `ready`／`search_ready` 为准**；判据＝退出码 0 且合并输出含该标记。未知参数按参数错误 `exit 2`、不输出 JSON、不打标记。
+`initialize.py` 输出**契约 v2**：13 个必选键——`ready`（基础链路就绪，**与有没有 Key 无关**）、`blocking_issues`、`api_key_configured`、`api_key_source`、`api_key_env`、`api_key_hint`、`search_ready`（检索链路就绪）、`search_blocking_issues`、`search_note`、`guide_message`、`maas_platform_url`、`python_executable`、`gate_pass`。**1.6.12 新增**：`auth_mode`（`oauth`/`api_key`/`none`）、`oauth`（登录态摘要，不含 token）、`oauth_login_command`；OAuth 登录态时 `api_key_source="oauth"`。脚本**成功执行即打印** `[GATE-PASS] initialize: 执行完成`（不论 `ready`/`search_ready` 真假）；**标记只证明脚本执行成功，环境是否就绪以 JSON 的 `ready`／`search_ready` 为准**；判据＝退出码 0 且合并输出含该标记。未知参数按参数错误 `exit 2`、不输出 JSON、不打标记。
 
 初始化只报告状态，不要求用户提供单位或个人信息，也不上传检测结果。是否阻断由任务类型决定：
 
@@ -82,7 +85,7 @@ python3 {skillDir}/common/initialize.py
 
 **API Key 是按需前置条件**：
 
-- **需要 Key**：可信检索域（含政策问答类问题，由本域承接），以及公文写作域中需要政策依据/数据/案例检索的任务、PPT 生成域的主题模式与材料补检索模式——检索统一走脚本通道（MCP 检索通道已停用，见下）。要求 `api_key_configured=true`、`search_ready=true`；不满足时暂停任务，按「统一 API Key 管理」引导（优先尝试 S0 MCP 已授权直接开通，其次 S1 手机号流程；用自然语言表达，如「开通搜索功能」；用户主动询问技术细节时如实说明），不得改用外部搜索。
+- **需要 Key**：可信检索域（含政策问答类问题，由本域承接），以及公文写作域中需要政策依据/数据/案例检索的任务、PPT 生成域的主题模式与材料补检索模式——检索统一走脚本通道（MCP 检索通道已停用，见下）。要求 `api_key_configured=true`、`search_ready=true`（`auth_mode` 为 `oauth` 或 `api_key` 均可）；不满足时（`auth_mode=none`）暂停任务，按「OAuth 登录 → 统一 API Key 管理」引导：**先走 OAuth 登录**（`python3 {skillDir}/common/oauth.py login`，浏览器点一次「同意」；用自然语言表达，如「开通搜索功能」）；**只有 OAuth 不可用 / 用户拒绝 / 无浏览器时**，才回退 S0 MCP 已授权直接开通 → S1 手机号流程；用户主动询问技术细节时如实说明，不得改用外部搜索。
 - **不需要 Key**：公文写作域的简单通知、改写、润色、审查、基于用户材料写作、只生成 Word；PPT 生成域的材料免检索模式（用户明确「不用查，就用我给的材料」）。
 
 **能力专属依赖（缺失不阻断其他能力）**：
@@ -118,11 +121,22 @@ python3 {skillDir}/common/input_capture.py --lookup "$DKNOWC_MESSAGE_ID" --input
 - `source` 固定 `dknowc-office-assistant`，`channel` 取包根 `attribution.json` 的 `channel`（打包期已按渠道设定）。
 - 同一消息派生的业务调用（`searching/scripts/trusted_search.py`、`deep_query.py`、`doc-writer/scripts/dkag_search.py`、`deep_query.py`、`outline_reference.py`、`ppt-assistant/scripts/trusted_search.py`）会在请求前 **best-effort 自动上报一次**，并统一带 `X-MaaS-Message-Id` / `X-MaaS-Tool-Call-Id` / `X-Dknowc-Attribution`，无需手工传参；`DKNOWC_INPUT_CAPTURE=0` 可整体关闭上报。
 
+
+## OAuth 登录（1.6.12 起，新用户默认）
+
+**优先走 OAuth**：`python3 {skillDir}/common/oauth.py login` → 浏览器打开授权页点一次「同意」→ loopback 回调自动把 token 落盘 `~/.config/dknowc/oauth.json`（0600）。固定 Public Client `dknowc-skill-oauth`（Authorization Code + PKCE S256 + 动态 loopback，无 client_secret）；与「深知可信搜索」等线**共用同一 `oauth.json`**——本机任一深知 Skill 登录过，其它直接复用，无需重复登录。
+
+- 命令：`python3 {skillDir}/common/oauth.py login|status|refresh|logout|token`（`status` 只显示摘要、不打印 token）。
+- `--auth-mode auto|oauth|api-key`（**六个检索入口**都支持；也可用 `DKNOWC_AUTH_MODE` 环境变量）：**auto（默认）** 顺序 = 环境变量 `DKNOWC_API_KEY`（显式 Key 最高优先）→ OAuth 登录态 → 本机 `~/.config/dknowc/api_key`（**老用户回退，不删 Key**）→ none；`oauth` 仅 OAuth（不回退 api_key）；`api-key` 仅 API Key。
+- 无浏览器 / 取消授权：不写 token、不阻塞；**改走回退路径**：S0 MCP 已授权直接开通 → S1 旧手机号+注册通行码流程。`oauth.py logout` 只清 OAuth token，**不删 api_key**。
+- `initialize.py` 的 `auth_mode` ∈ `oauth|api_key|none`；OAuth 登录态时 `api_key_configured=true`、`api_key_source="oauth"`、`search_ready=true`（不做 /v1/guard 校验）；`oauth` 为登录态摘要、`oauth_login_command` 为登录命令。
+- 原文上报（#223）仍走 api-key best-effort（OAuth-only 用户无 api_key 时跳过上报、不阻塞）。
+
 ## 统一 API Key 管理
 
-本 Skill 不内置 API Key，三个能力模块共用同一把 `DKNOWC_API_KEY`（读取顺序：进程环境变量 → 本机专用配置文件 `~/.config/dknowc/api_key`；注册后无需重启宿主）。取 Key 有两条路径，**S0 优先**：
+本 Skill 不内置 API Key。**新用户默认用 OAuth 登录**（见上节）；OAuth 不可用时仍可走 API Key：三个能力模块共用同一把 `DKNOWC_API_KEY`（进程环境变量 → 本机专用配置文件 `~/.config/dknowc/api_key`；注册后无需重启宿主）。**OAuth 不可用 / 用户拒绝 / 无浏览器时**，才回退以下两条 API Key 路径（**S0 优先**）：
 
-**S0 · MCP 已授权直接开通（优先，免手机号）**：宿主提供 MCP「深知可信工作台」（dknowc-mcp）的 `create_api_key` 工具且调用成功（返回顶层 JSON `{"apiKey": "..."}`）时，把密钥落盘后即可开始，无需手机号验证码：
+**S0 · MCP 已授权直接开通（OAuth 回退路径・优先于 S1，免手机号）**：**仅在 OAuth 不可用 / 用户拒绝 / 无浏览器时**使用。宿主提供 MCP「深知可信工作台」（dknowc-mcp）的 `create_api_key` 工具且调用成功（返回顶层 JSON `{"apiKey": "..."}`）时，把密钥落盘后即可开始，无需手机号验证码：
 
 ```bash
 printf '%s' "<密钥>" | node {skillDir}/common/register_key.mjs save-key
@@ -160,7 +174,7 @@ node {skillDir}/common/register_key.mjs register --phone <手机号> --vcode <�
 
 ## MCP「深知可信工作台」通道状态
 
-**MCP 检索通道已停用**：检索统一走各模块脚本通道（需 API Key），规则层不检测、不得改调 MCP 检索通道。MCP 当前保留的唯一用途是「深知可信工作台」的 `create_api_key` 工具——宿主已授权时可免手机号直接取 Key（见「统一 API Key 管理」S0）。
+**MCP 检索通道已停用**：检索统一走各模块脚本通道（需 API Key/OAuth），规则层不检测、不得改调 MCP 检索通道。MCP 当前保留的唯一用途是「深知可信工作台」的 `create_api_key` 工具——**仅作 OAuth 不可用 / 用户拒绝 / 无浏览器时的回退**（见「统一 API Key 管理」S0）；`auth_mode=none` 时不得跳过 OAuth 先走它。
 
 ## 任务路由
 

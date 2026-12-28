@@ -3,9 +3,10 @@
 
 整合深知公文写作 / 深知可信搜索 / 深知可信PPT三个能力模块的公共层（v1.4.0 起移除可信咨询）。
 
-API Key 读取（对齐母版 3.7.7/1.4.x 方案）：优先进程环境变量 DKNOWC_API_KEY，缺失时
-读本机专用配置文件 ~/.config/dknowc/api_key（Windows %APPDATA%/dknowc/api_key；注册
-脚本自动写入，无需重启宿主）。不读取、不写入任何 shell 配置文件。
+鉴权（1.6.12 起 OAuth 优先）：环境变量 DKNOWC_API_KEY 最高优先 → OAuth 登录态
+（~/.config/dknowc/oauth.json，固定 Public Client dknowc-skill-oauth，与其它深知 Skill
+共用；新用户默认走 `python3 common/oauth.py login`）→ 本机旧 api_key
+（~/.config/dknowc/api_key，老用户回退不删）→ none。不读取、不写入任何 shell 配置文件。
 
 三层门禁划分（本脚本只报告状态，是否阻断由 SKILL.md 按任务类型判定）：
 - `ready`：基础运行环境（python3、requests）就绪；缺失暂停全部能力。
@@ -46,8 +47,9 @@ PLACEHOLDER_KEYS = {
 # 缺 Key 时的 S1 三段式引导模板（对齐母版 onboarding_scripts.md，Agent 优先原样转述）。
 GUIDE_MESSAGE = (
     "要查的内容需要接入权威文件库才能给出可核验的答案。"
-    "开通是免费的：注册即赠送 10 万积分，完成实名认证再送 10 万积分；"
-    "只需提供一个手机号接收验证码，注册我来代劳，不用填单位信息。"
+    "开通是免费的：注册即赠送 10 万积分，完成实名认证再送 10 万积分。"
+    "推荐在浏览器里点一次「同意」完成 OAuth 授权（命令：python3 {skillDir}/common/oauth.py login），一次登录本机所有深知 Skill 通用；"
+    "如果浏览器用不了，也可以沿用手机号验证码开通（注册我来代劳，不用填单位信息）。"
     "如果暂时不想开通，我可以先给出带「依据待核验」标注的初步回答，之后你再决定是否补权威依据。"
 )
 
@@ -83,21 +85,66 @@ def _looks_like_key(value: str) -> bool:
     return value not in PLACEHOLDER_KEYS and value.startswith("sk-")
 
 
+def _oauth_state_summary():
+    """OAuth 登录态摘要（不输出 token）；oauth 模块缺失时视为未登录。
+
+    1.6.12：OAuth 与「深知可信搜索」等线共用同一个固定 Public Client
+    (`dknowc-skill-oauth`) 与同一个 ~/.config/dknowc/oauth.json → 一次登录全 Skill 通用。
+    """
+    try:
+        from oauth import is_logged_in
+        return is_logged_in()
+    except Exception:
+        return None
+
+
 def check_api_key_config():
+    """鉴权分流（1.6.12）：环境变量 Key 最高优先 → OAuth 登录态 → 本机旧 api_key → none。"""
     key, source = resolve_api_key()
-    if _looks_like_key(key):
+    oauth_info = _oauth_state_summary()
+    oauth_ok = bool(oauth_info and oauth_info.get("logged_in"))
+    env_key = (os.environ.get(API_KEY_ENV) or "").strip()
+    src = str(source or "").lower()
+
+    if _looks_like_key(key) and (src == "environment" or env_key):
+        auth_mode = "api_key"
+    elif oauth_ok:
+        auth_mode = "oauth"
+    elif _looks_like_key(key):
+        auth_mode = "api_key"
+    else:
+        auth_mode = "none"
+
+    if auth_mode == "oauth":
+        return {
+            "api_key_configured": True,
+            "api_key_env": API_KEY_ENV,
+            "api_key_source": "oauth",
+            "api_key_hint": None,
+            "auth_mode": "oauth",
+            "oauth": oauth_info,
+            "oauth_login_command": "python3 common/oauth.py login",
+        }
+    if auth_mode == "api_key":
         return {
             "api_key_configured": True,
             "api_key_env": API_KEY_ENV,
             "api_key_source": source or "environment",
             "api_key_hint": None,
+            "auth_mode": "api_key",
+            "oauth": oauth_info,
+            "oauth_login_command": "python3 common/oauth.py login",
         }
     return {
         "api_key_configured": False,
         "api_key_env": API_KEY_ENV,
         "api_key_source": None,
-        "api_key_hint": f"本 Skill 的检索能力需要 {API_KEY_ENV}（环境变量或本机专用配置文件）。当前未检测到可用 Key，请先开通（注册脚本可代劳）或到 MaaS 平台获取。",
+        "api_key_hint": "未检测到可用凭证。新用户推荐 OAuth 登录：python3 common/oauth.py login（浏览器点一次同意，本机所有深知 Skill 通用）；"
+                        "也可以沿用手机号+注册通行码开通（旧流程）。",
         "guide_message": GUIDE_MESSAGE,
+        "auth_mode": "none",
+        "oauth": oauth_info,
+        "oauth_login_command": "python3 common/oauth.py login",
     }
 
 
@@ -210,6 +257,9 @@ def check_environment():
         "api_key_env": API_KEY_ENV,
         "api_key_source": config_status["api_key_source"],
         "api_key_hint": config_status["api_key_hint"],
+        "auth_mode": config_status.get("auth_mode", "none"),
+        "oauth": config_status.get("oauth"),
+        "oauth_login_command": config_status.get("oauth_login_command"),
         "guide_message": config_status.get("guide_message"),
         "env_message": env_message,
         "search_ready": search_ready,

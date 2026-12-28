@@ -18,6 +18,11 @@ from typing import Optional
 
 import requests
 
+# 1.6.12：OAuth 共享鉴权（common/auth.py + common/oauth.py；固定 client dknowc-skill-oauth；同 ~/.config/dknowc/oauth.json）
+_COMMON_SCRIPTS = Path(__file__).resolve().parents[2] / "common"
+if str(_COMMON_SCRIPTS) not in sys.path:
+    sys.path.insert(0, str(_COMMON_SCRIPTS))
+
 # ========== DKAG 搜索限制配置 ==========
 # 本 skill 专门处理公文写作场景
 
@@ -403,6 +408,7 @@ def dkag_search(
     purpose: Optional[str] = None,
     api_key: Optional[str] = None,
     config_path: Optional[Path] = None,
+    auth_result=None,
     clean: bool = False,
     policy: bool = False,
     full: bool = False,
@@ -521,8 +527,11 @@ def dkag_search(
     # 构建请求头
     headers = {
         "Content-Type": "application/json",
-        "api-key": api_key
     }
+    if auth_result is not None and getattr(auth_result, "mode", "") == "oauth":
+        headers["Authorization"] = f"Bearer {auth_result.token}"
+    else:
+        headers["api-key"] = api_key
     # 统一 MaaS 请求头（2026-12-11 #223 契约）：
     # ① X-Dknowc-Attribution（来源声明）② X-MaaS-Message-Id（同一条用户消息复用）
     # ③ X-MaaS-Tool-Call-Id（本次逻辑工具调用，重试复用）；任一读取失败都不阻断请求。
@@ -658,6 +667,7 @@ def main():
     parser.add_argument("--time", help="生效日期范围，如: 2026年、2025年08月、2025年08月15日")
     parser.add_argument("--purpose", help="搜索方案中的搜索目的，用于知识专库链接外显文字（内部字段，不向用户展示）")
     parser.add_argument("--api-key", help=f"API 密钥（可选，默认从环境变量 {API_KEY_ENV} 读取）")
+    parser.add_argument("--auth-mode", choices=("auto", "oauth", "api-key"), default=None, help="鉴权模式：auto 默认（OAuth 优先，旧 api_key 回退）｜oauth 仅 OAuth｜api-key 仅 API Key")
     parser.add_argument("--json", action="store_true", help="以 JSON 格式输出")
     parser.add_argument("--clean", action="store_true", help="对返回结果进行数据清洗（去除HTML转义、网页干扰词等）")
     parser.add_argument("--no-policy", dest="policy", action="store_false",
@@ -761,6 +771,23 @@ def main():
                 "note": "属地事项但问题未给地名：先反问一次，拿到地名再检索；用户答「全国/都行」时加 --national。",
             }, ensure_ascii=False, indent=2), file=sys.stderr)
             raise SystemExit(4)
+    # 1.6.12 OAuth：统一鉴权（auto = 环境变量 Key → OAuth → 本机 api_key → none）；显式 --api-key 仍按 API Key 走。
+    auth_result = None
+    _auth_api_key = args.api_key
+    if not args.api_key:
+        try:
+            from auth import resolve_auth
+            auth_result = resolve_auth(args.auth_mode)
+        except ImportError:
+            auth_result = None
+        if auth_result is not None:
+            if auth_result.mode == "none":
+                print(f"错误：{auth_result.warning or '未检测到可用凭证'}", file=sys.stderr)
+                raise SystemExit(2)
+            if auth_result.warning:
+                print(f"提示：{auth_result.warning}", file=sys.stderr)
+            _auth_api_key = auth_result.token
+
     # 调用搜索。配置缺失、API Key 缺失等启动阶段异常也输出为结构化 JSON，便于 Agent 稳定转述配置引导。
     try:
         result = dkag_search(
@@ -768,7 +795,8 @@ def main():
             area=args.area,
             time=args.time,
             purpose=args.purpose,
-            api_key=args.api_key,
+            api_key=_auth_api_key,
+            auth_result=auth_result,
             clean=args.clean,
             policy=args.policy,
             full=args.full,

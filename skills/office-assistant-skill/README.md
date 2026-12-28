@@ -11,14 +11,14 @@ dknowc-office-assistant/
 ├── SKILL.md              # 主入口：能力矩阵 + 任务路由 + 综合规则
 ├── attribution.json      # 调用来源声明（X-Dknowc-Attribution；渠道差异打包期改此文件）
 ├── common/               # 公共层：初始化 / 注册取 Key
-│   └── trace-report/      # 溯源报告内核（上游 1.0.9 单副本，5 脚本逐字节一致，勿改）
+│   └── trace-report/      # 溯源报告内核（上游 1.0.10 单副本，5 脚本逐字节一致，勿改）
 ├── doc-writer/           # 能力一：公文写作（v3.9.15）
 ├── searching/            # 能力二：可信检索（v1.8.5，深度搜索 V2）
 └── ppt-assistant/        # 能力三：PPT 生成（v1.7.1，含 ppt-master MIT 组件与 pptx 反解链）
 ```
 
-- **公共层（common/）**：`initialize.py`（多层门禁：基础依赖 / 检索凭证 / Word 排版 / PPT 编译）、`register_key.mjs`（统一 MaaS 注册取 Key，不传 type；含 `save-key` 子命令承接 MCP 授权取 Key）。
-- **溯源内核（common/trace-report/）**：内核 5 脚本（`render_trace_html` / `build_report_input` / `trust_digest` / `chart_embed` / `run_paths`）与上游「溯源核验报告生成器」1.0.9 **逐字节一致**、不 fork 不手改；三模块共用一份，各模块只维护自己的 `config/trace_report*.json`。
+- **公共层（common/）**：`initialize.py`（多层门禁：基础依赖 / 检索凭证 / Word 排版 / PPT 编译）、`register_key.mjs`（统一 MaaS 注册取 Key，不传 type；含 `save-key` 子命令承接 MCP 授权取 Key——**仅作 OAuth 不可用/拒绝/无浏览器时的回退**）。
+- **溯源内核（common/trace-report/）**：内核 5 脚本（`render_trace_html` / `build_report_input` / `trust_digest` / `chart_embed` / `run_paths`）与上游「溯源核验报告生成器」1.0.10 **逐字节一致**、不 fork 不手改；三模块共用一份，各模块只维护自己的 `config/trace_report*.json`。
 - **能力模块**：每个能力一个平级子目录，内部按「脚本 + 参考文件 + 工作区」自包含组织，脚本以 `__file__` 定位本模块根目录，互不干扰、可独立运行。
 - **参考文档按分组合并**：为满足平台 200 文件上限，参考文档按主题分组合并（内容原样保留，按小节标题定位）——公文 `reference/{task_router,search_policy,writing_rules}.md` 与 `reference/standards/shiwu_wenshu.md`；PPT `references/material_usage.md`（设计语言／风格／内容包／第三方声明合并）。
 - **未来扩展**：新增能力 = 新增平级模块子目录 + 在 `SKILL.md` 能力矩阵登记 + 复用 `common/`（含溯源内核单副本）。
@@ -49,7 +49,7 @@ uv run --with python-docx python3 doc-writer/scripts/format_document.py ...
 uv run --with python-pptx --with XlsxWriter python3 ppt-assistant/scripts/svg_to_pptx.py ...
 ```
 
-- 有效 API Key（环境变量 `DKNOWC_API_KEY`）只对需要检索的任务是前置条件；公文纯排版、PPT 材料免检索模式无需 Key。
+- 有效凭证（**OAuth 登录态** 或 API Key，见下「OAuth 登录」/「API Key 配置」）只对需要检索的任务是前置条件；公文纯排版、PPT 材料免检索模式无需凭证。
 
 ## 首次启动初始化
 
@@ -63,10 +63,17 @@ python3 common/initialize.py
 
 ## 渲染内核与退出码
 
-- 内核 1.0.9 两轨验收（结构核验 ∧ AI 验收，任一不过不出 HTML）；`agent_track.require_complete` 默认 true，自检缺失/缺项拦截（退出码 15）；PPT 提纲版/成稿版分别用 `config/trace_report.outline.json` / `.final.json`（`required_labels` 四项 / 五项）。
+- 内核 1.0.10 两轨验收（结构核验 ∧ AI 验收，任一不过不出 HTML）；`agent_track.require_complete` 默认 true，自检缺失/缺项拦截（退出码 15）；PPT 提纲版/成稿版分别用 `config/trace_report.outline.json` / `.final.json`（`required_labels` 四项 / 五项）。
 - 退出码 10–15 细分（输入/配置/结构/两轨/自检齐全等），不再笼统 exit 1；检索侧统一经 `searching/scripts/render_gate.py` 包装，成功才输出 `[GATE-PASS] render_gate`。
 - 命令约定：闸门判据＝退出码 0 且输出含 `[GATE-PASS]`；`initialize.py` 成功执行即打 `[GATE-PASS] initialize: 执行完成`（就绪看 JSON 的 `ready`/`search_ready`）；Windows 下 `python3` 不可用时改用 `python`/`py`。
 
+## OAuth 登录（1.6.12 起，新用户默认）
+
+- 登录：`python3 common/oauth.py login`（浏览器点一次「同意」；动态 loopback + PKCE S256，固定 Public Client `dknowc-skill-oauth`）→ token 落盘 `~/.config/dknowc/oauth.json`（0600，**与其它深知 Skill 共用同一个文件**，一次登录全通用）。
+- 命令：`python3 common/oauth.py login|status|refresh|logout|token`；`logout` 只清 OAuth token，不删 api_key。
+- 鉴权模式：六个检索入口支持 `--auth-mode auto|oauth|api-key`（或 `DKNOWC_AUTH_MODE`）；**auto（默认）** = 环境变量 `DKNOWC_API_KEY` → OAuth 登录态 → 本机 `~/.config/dknowc/api_key`（老用户回退不删）→ none；`oauth` 仅 OAuth、`api-key` 仅 Key。
+- `initialize.py` 新增 `auth_mode`/`oauth`/`oauth_login_command`；OAuth 态 `api_key_source="oauth"`、`search_ready=true`。原文上报（#223）仍为 api-key best-effort（无 api_key 时跳过、不阻塞）。
+
 ## API Key 配置
 
-统一通过 `DKNOWC_API_KEY` 注入（读取顺序：进程环境变量 → `~/.config/dknowc/api_key` 配置文件，注册后无需重启宿主；不读取、不写入任何 shell 配置文件），三个能力模块共用。未配置时优先尝试 **S0 MCP 已授权直接开通**（宿主 dknowc-mcp 的 `create_api_key` 工具取 Key 后 `save-key` 落盘，免手机号），否则用 `common/register_key.mjs` 注册/查回（「领题-作答」两段式：challenge 申请文字题由 Agent 当场作答、answer 提交并发码，题目与答题过程不向用户展示；注册请求不传 `type`（服务端不读取该值）、body `source` 固定 `"agent"` 合同标记；各分支输出 `user_message` 固定话术须原样转述；**注册成功自动把 Key 写入配置文件**）；MaaS 管理平台（登录页）：`https://platform.dknowc.cn/auth/#/login`。MCP 检索通道已停用（统一脚本通道），详见 `SKILL.md`「MCP 通道状态」。
+统一通过 `DKNOWC_API_KEY` 注入（读取顺序：进程环境变量 → `~/.config/dknowc/api_key` 配置文件，注册后无需重启宿主；不读取、不写入任何 shell 配置文件），三个能力模块共用。未配置时**先走 OAuth 登录**（见上节）；只有 OAuth 不可用 / 用户拒绝 / 无浏览器时，才回退 **S0 MCP 已授权直接开通**（宿主 dknowc-mcp 的 `create_api_key` 工具取 Key 后 `save-key` 落盘，免手机号），否则用 `common/register_key.mjs` 注册/查回（「领题-作答」两段式：challenge 申请文字题由 Agent 当场作答、answer 提交并发码，题目与答题过程不向用户展示；注册请求不传 `type`（服务端不读取该值）、body `source` 固定 `"agent"` 合同标记；各分支输出 `user_message` 固定话术须原样转述；**注册成功自动把 Key 写入配置文件**）；MaaS 管理平台（登录页）：`https://platform.dknowc.cn/auth/#/login`。MCP 检索通道已停用（统一脚本通道），详见 `SKILL.md`「MCP 通道状态」。

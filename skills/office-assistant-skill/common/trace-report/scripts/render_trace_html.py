@@ -32,7 +32,8 @@ import unicodedata
 from datetime import datetime
 from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional, Tuple
-from run_paths import RunPathError, resolve_input_path, resolve_output_path, resolve_run_dir
+from run_paths import (RunPathError, ensure_utf8_stdio, resolve_input_path, resolve_output_path,
+                       resolve_run_dir)
 import chart_embed  # 图表渲染共享模块（1.0.1，opt-in：传 --charts-json 才画）
 import trust_digest  # 核验记录指纹（1.0.1，--verify-file 的失效检测）
 
@@ -48,7 +49,7 @@ import trust_digest  # 核验记录指纹（1.0.1，--verify-file 的失效检�
 # 1.0.4 契约出口（G1）：机器可读的版本/码表/阶段/labels 形态/脚本 SHA
 #    —— 纯只读，不改任何渲染或判定行为；`--contract` 输出 JSON 后直接退出。
 # ============================================================
-KERNEL_VERSION = "1.0.9"
+KERNEL_VERSION = "1.0.10"
 CONFIG_SCHEMA_VERSION = "1"
 KERNEL_SCRIPTS = (
     "render_trace_html.py",
@@ -1571,6 +1572,62 @@ def render_excerpt_html(text: str) -> str:
     return f'<div class="sc-excerpt rich">{sanitize_table_html(value)}</div>'
 
 
+_CITE_SENT_RE = re.compile(r"[。！？!?；;]+|\n+")
+
+
+def citation_snippet(block_text: str, start: int, end: int) -> Dict[str, str]:
+    """1.0.10（反馈-512）：取「被引句 + 上句 + 下句」——供引用弹窗只展示相关句并高亮。
+
+    返回 {"p": 上一句, "h": 被引句, "n": 下一句}（都已去掉角标标记与行首列表符）；
+    取不到时返回空串，弹窗退回完整来源卡。
+    """
+    text = str(block_text or "")
+    starts = [0]
+    for m in _CITE_SENT_RE.finditer(text):
+        starts.append(m.end())
+    ends = starts[1:] + [len(text)]
+    # 角标经「标点后置」后会落在句号**之后**（…元。[1]），所以按「start 落在本句区间
+    # (starts[i], ends[i]]」归属，边界归前一句；start=0 归第一句。
+    idx = 0
+    if start > 0:
+        for i, (s0, e0) in enumerate(zip(starts, ends)):
+            if s0 < start <= e0:
+                idx = i
+                break
+
+    def _clean(x: str) -> str:
+        """1.0.10 rev2：剥掉 Markdown 痕迹——`render_inline_markdown` 已把 **x** 转成
+        <strong>、`code` 转成 <code>，这里先去掉行内标签与实体，再兜底清 **/__/`/链接/
+        表格管道（表格行 → 单元格用「 · 」串联；分隔行 —— | --- | --- 丢弃）。"""
+        x = str(x or "")
+        x = re.sub(r"<[^>]{1,300}>", " ", x)
+        x = html.unescape(x)
+        x = re.sub(r"\[\^?\d+\^?\]", "", x)
+        x = re.sub(r"!\[([^\]]*)\]\([^)]*\)", r"\1", x)
+        x = re.sub(r"\[([^\]]+)\]\([^)]*\)", r"\1", x)
+        x = re.sub(r"`+([^`]+)`+", r"\1", x)
+        x = re.sub(r"\*\*(.+?)\*\*", r"\1", x)
+        x = re.sub(r"__(.+?)__", r"\1", x)
+        x = re.sub(r"~~(.+?)~~", r"\1", x)
+        x = re.sub(r"\*\*", "", x)
+        x = re.sub(r"^\s*#{1,6}\s*", "", x)
+        x = re.sub(r"^\s*>\s*", "", x)
+        x = re.sub(r"^\s*(?:[-*+]\s+|\d+[.)]\s+)", "", x)
+        if "|" in x:
+            cells = [c.strip() for c in x.strip().strip("|").split("|")]
+            if cells and all(re.fullmatch(r":?-{2,}:?", c) for c in cells if c):
+                return ""
+            if len(cells) > 1:
+                x = " · ".join(c for c in cells if c)
+        x = re.sub(r"\s+([，。；：、！？])", r"\1", x)
+        return re.sub(r"\s+", " ", x).strip()
+
+    hit = _clean(text[starts[idx]:ends[idx]])
+    prev = _clean(text[starts[idx - 1]:ends[idx - 1]]) if idx > 0 else ""
+    nxt = _clean(text[starts[idx + 1]:ends[idx + 1]]) if idx + 1 < len(starts) else ""
+    return {"p": prev, "h": hit or _clean(text), "n": nxt}
+
+
 def parse_answer_blocks(answer: str, valid_ids: set, chip_map: Optional[Dict[str, str]] = None,
                          strip_cites: bool = False) -> Tuple[List[Dict[str, Any]], set]:
     """把正文 Markdown 解析为结构化块；同时收集全部角标。
@@ -1660,8 +1717,17 @@ def parse_answer_blocks(answer: str, valid_ids: set, chip_map: Optional[Dict[str
             if cid in chip_map:
                 # 行内只保留一个可点击的引用编号；点编号弹出该来源的引用卡，
                 # 完整摘录统一放知识专库，不再在正文里塞标题胶囊和全部段落。
+                # 1.0.10（反馈-512）：把「被引句 + 上下句」挂在角标上，弹窗只展示这几句并高亮被引句
+                # 1.0.10 rev2：match.string 才是实际被搜索的文本（render_inline_markdown 已把
+                # **加粗** 转成 <strong> 等；表格里是**单个单元格**）——用它切句，坐标才准，
+                # 不会把 Markdown 语法/表格管道带进弹窗，也不会错位到上一句。
+                _snip = citation_snippet(match.string if match.string is not None else block_text,
+                                         match.start(), match.end())
+                _snip_attr = ""
+                if _snip.get("h"):
+                    _snip_attr = f' data-snip="{esc(json.dumps(_snip, ensure_ascii=False))}"'
                 return (f'<sup class="cite"><a class="cite-link" href="#src-{esc(cid)}" '
-                        f'data-cite="{esc(cid)}" title="查看引用依据 [{esc(cid)}]">[{esc(cid)}]</a></sup>')
+                        f'data-cite="{esc(cid)}"{_snip_attr} title="查看引用依据 [{esc(cid)}]">[{esc(cid)}]</a></sup>')
             # 未绑定角标（无对应材料）：红色数字警示，绝不按位置猜测
             return f'<sup class="cite unresolved" data-cite="{esc(cid)}" title="核验依据 [{esc(cid)}?]">{esc(cid)}?</sup>'
 
@@ -2176,6 +2242,11 @@ def render_segments(source: Dict[str, Any]) -> str:
 
 
 def render_source_card(source: Dict[str, str], for_print: bool = False) -> str:
+    """来源卡（知识专库 / 打印附录共用）。
+
+    1.0.10 rev3：按体验反馈**回退** 反馈-513/526 的专库折叠与未引用短摘——
+    恢复 1.0.9 默认展示：已引用卡摘录默认全展开、未引用材料全量段落、未引用区默认 open。
+    """
     if not source.get("used", True):
         # 未引用召回材料：不标"已核验"（未进入正文核验流程），只标可否查看
         vk = ('<span class="sc-vk" style="color:var(--muted)">可查看全文</span>' if source.get("has_link")
@@ -2284,31 +2355,54 @@ def render_process_bar(stats: Dict[str, Any], verification: Dict[str, Any]) -> s
     elif rn.get("facts") is not None:
         rn_bits = f"研究资料 {rn['facts']} 项事实 · {rn.get('calibers', 0)} 项口径 ｜ "
 
+    # 1.0.10（反馈-511）：四步都可展开（原只有第 1 步可点）；表头带总体状态 + 「查看检索记录」入口
+    verdict_cls = "ok" if ov["passed"] else "bad"
+    verdict_text = "已核验" if ov["passed"] else "核验未通过"
+    rn_line = (f'<div class="pd-row"><b>研究资料</b><span>{rn_bits}</span></div>'
+               if rn_bits else "")
+    det1 = detail_rows
+    det2 = (f'<div class="pd-row"><b>来源文章入库</b><span>共 {stats["n_materials"]} 篇 · 正文采用 {stats["used_count"]} 篇'
+            f' · 召回未采用 {stats["unused_count"]} 篇</span></div>{rn_line}')
+    _tr = tr or {}
+    det3 = (f'<div class="pd-row"><b>依据溯源</b><span>{_tr.get("passed", 0)}/{_tr.get("total", 0)} 条可比对'
+            f' · 不可引用 {len(_tr.get("uncitable") or [])} 条 · 缺摘录 {len(_tr.get("missing_excerpts") or [])} 条'
+            f' · 缺原文/快照 {len(_tr.get("missing_links") or [])} 条</span></div>')
+    _sc = verification.get("self_check") or {}
+    _reason = "；".join(ov.get("reasons") or []) or "无阻断原因"
+    det4 = (f'<div class="pd-row"><b>核验结论</b><span>{esc(verdict_text)} · AI 验收 {_sc.get("passed", 0)}/{_sc.get("total", 0)}'
+            f' 有据 · 待复核 {_sc.get("pending", 0)} 项</span></div>'
+            f'<div class="pd-row"><b>说明</b><span>{esc(short(_reason, 120))}</span></div>')
     return f"""
     <section class="process" aria-label="AI 自验收">
-      <div class="p-head"><b>AI 自验收</b><span>交付前由 AI 自动完成，数字来自本次任务的真实记录</span></div>
+      <div class="p-head"><b>AI 自验收</b><span>交付前由 AI 自动完成，数字来自本次任务的真实记录</span>
+        <span class="p-verdict {verdict_cls}">{esc(verdict_text)}</span>
+        <button class="p-log-btn" type="button" title="展开各路检索记录">查看检索记录</button>
+      </div>
       <ol class="p-steps">
-        <li class="p-step expandable" id="p-step-search" role="button" tabindex="0" title="展开各路检索明细">
+        <li class="p-step expandable" id="p-step-search" data-detail="p-detail-1" role="button" tabindex="0" aria-expanded="false" title="展开各路检索明细">
           <span class="p-no">1</span>
           <div class="p-txt"><b>{esc(step1_title)}</b><i>{step1_sub}</i></div>
         </li>
         <li class="p-arrow" aria-hidden="true">›</li>
-        <li class="p-step">
+        <li class="p-step expandable" id="p-step-ingest" data-detail="p-detail-2" role="button" tabindex="0" aria-expanded="false" title="展开来源入库明细">
           <span class="p-no">2</span>
           <div class="p-txt"><b>来源文章入库 {stats['n_materials']} 篇</b><i>{rn_bits}正文采用 {stats['used_count']} · 召回未采用 {stats['unused_count']}</i></div>
         </li>
         <li class="p-arrow" aria-hidden="true">›</li>
-        <li class="p-step">
+        <li class="p-step expandable" id="p-step-compare" data-detail="p-detail-3" role="button" tabindex="0" aria-expanded="false" title="展开依据溯源明细">
           <span class="p-no">3</span>
           <div class="p-txt"><b>逐条比对原文</b><i>依据溯源 {tr['passed']}/{tr['total']} · 摘录可比对</i></div>
         </li>
         <li class="p-arrow" aria-hidden="true">›</li>
-        <li class="p-step {step4_state}">
+        <li class="p-step expandable {step4_state}" id="p-step-verify" data-detail="p-detail-4" role="button" tabindex="0" aria-expanded="false" title="展开核验结论明细">
           <span class="p-no">{step4_icon}</span>
           <div class="p-txt"><b>{esc(step4_label)}</b><i>{step4_sub}</i></div>
         </li>
       </ol>
-      <div class="p-detail" id="p-detail">{detail_rows}</div>
+      <div class="p-detail" id="p-detail-1">{det1}</div>
+      <div class="p-detail" id="p-detail-2">{det2}</div>
+      <div class="p-detail" id="p-detail-3">{det3}</div>
+      <div class="p-detail" id="p-detail-4">{det4}</div>
     </section>"""
 
 
@@ -2354,8 +2448,8 @@ def render_library_view(sources: List[Dict[str, str]], doc_title: str = "") -> s
     # 「未引用（N）」筛选胶囊已删（3.8.1 起整行占位、信息由卡片"未引用"灰标自表达）；
     # JS 的 __unused__ 过滤分支保留为兼容死代码
 
+    # 1.0.10 rev3：按体验反馈回退折叠/短摘——恢复 1.0.9 默认展示（摘录默认全展开、未引用全量）
     cards_html = "".join(render_source_card(s) for s in used_sources)
-    # 未进入正文的召回材料保留为参考资料，展示原文摘录，供用户判断是否值得回看。
     unused_html = "".join(render_source_card(s) for s in unused_sources)
     # 折叠区标题计数由 JS 随筛选动态更新（1.0.1）：data-total 保存全量数，
     # lu-title 在选中分组/搜索词时改为"本组未进入正文的参考材料（N）"。
@@ -2536,6 +2630,13 @@ a{color:var(--brand)}
 .p-head{display:flex;align-items:baseline;gap:10px;margin-bottom:10px}
 .p-head b{font-size:14.5px;color:var(--navy);letter-spacing:1px}
 .p-head span{font-size:11.5px;color:var(--muted)}
+.p-head{flex-wrap:wrap}
+.p-verdict{font-size:11.5px;font-weight:700;border-radius:6px;padding:1px 8px}
+.p-verdict.ok{color:var(--ok);background:#effaf5;border:1px solid #bfe8da}
+.p-verdict.bad{color:var(--danger);background:#fff5f5;border:1px solid #f6c9cb}
+.p-log-btn{margin-left:auto;font-size:11.5px;font-weight:600;color:var(--brand);background:#fff;
+  border:1px solid var(--line-strong);border-radius:6px;padding:2px 9px;cursor:pointer}
+.p-log-btn:hover{border-color:var(--brand);background:#f7f4fc}
 .p-steps{list-style:none;display:flex;align-items:stretch;gap:8px;margin:0;padding:0;flex-wrap:wrap}
 .p-step{display:flex;gap:9px;align-items:center;min-width:0;flex:1 1 150px;
   border:1px solid var(--line);border-radius:10px;padding:8px 11px;background:#fafbfc}
@@ -2769,6 +2870,15 @@ a.jb-quote{text-decoration:none}
 .cite-mask.show{display:block;opacity:1;pointer-events:auto}
 .cite-modal{display:none;position:fixed;z-index:121;left:50%;top:50%;transform:translate(-50%,-48%);width:min(760px,calc(100vw - 32px));max-height:82vh;overflow:auto;background:#fff;border-radius:16px;box-shadow:0 24px 80px rgba(15,23,42,.25)}
 .cite-modal.show{display:block}
+/* 1.0.10（反馈-512）：弹窗被引句 + 上下文 + 高亮 */
+.cite-snips{display:flex;flex-direction:column;gap:10px}
+.cite-snip{border:1px solid #e2e8f0;border-left:3px solid var(--brand);border-radius:8px;padding:11px 13px;background:#fbfcfe;line-height:1.95;font-size:13px}
+.snip-ctx{color:#64748b}
+.snip-hit{color:#0f172a;font-weight:600}
+.snip-hit mark{background:#fff3b0;color:#0f172a;padding:0 2px;border-radius:3px;font-weight:700}
+.cite-full{margin-top:12px}
+.cite-full>summary{cursor:pointer;font-size:12.5px;color:var(--brand);font-weight:600;padding:4px 0}
+.cite-full .scard{box-shadow:none;border:1px solid var(--line);margin-top:8px}
 .cite-modal-head{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;padding:14px 18px;background:#fff;border-bottom:1px solid #e5e9f0}
 .cite-modal-head b{font-size:14px;color:#0f172a}
 .cite-modal-close{border:1px solid #e2e8f0;background:#f8fafc;border-radius:8px;padding:4px 10px;font-size:12px;color:#475569;cursor:pointer}
@@ -3075,6 +3185,46 @@ PAGE_JS = """
   /* 行内引用：弹出该来源的引用卡（只含被引用的原文段），不再跳专库。 */
   var citeModal = $(".cite-modal");
   var citeMask = $(".cite-mask");
+  /* 1.0.10（反馈-512）：角标弹窗默认只展示「被引句 + 上下句」并高亮被引句；
+     完整来源卡收进 <details>，不再一上来把整篇摘录全塞进弹窗。 */
+  function citeSnipsFor(id) {
+    var out = [], seen = {};
+    $$("a.cite-link").forEach(function (a) {
+      if (a.getAttribute("data-cite") !== String(id)) return;
+      var raw = a.getAttribute("data-snip");
+      if (!raw) return;
+      var obj;
+      try { obj = JSON.parse(raw); } catch (e) { return; }
+      var key = (obj.p || "") + "|" + (obj.h || "") + "|" + (obj.n || "");
+      if (seen[key]) return;
+      seen[key] = 1;
+      out.push(obj);
+    });
+    return out;
+  }
+  function buildSnipBox(sn) {
+    var box = document.createElement("div");
+    box.className = "cite-snip";
+    if (sn.p) {
+      var p = document.createElement("div");
+      p.className = "snip-ctx snip-prev";
+      p.textContent = sn.p;
+      box.appendChild(p);
+    }
+    var h = document.createElement("div");
+    h.className = "snip-hit";
+    var mk = document.createElement("mark");
+    mk.textContent = sn.h || "";
+    h.appendChild(mk);
+    box.appendChild(h);
+    if (sn.n) {
+      var n = document.createElement("div");
+      n.className = "snip-ctx snip-next";
+      n.textContent = sn.n;
+      box.appendChild(n);
+    }
+    return box;
+  }
   function openCite(id) {
     var card = byId[id];
     if (!citeModal || !card) {
@@ -3083,10 +3233,28 @@ PAGE_JS = """
     }
     var body = citeModal.querySelector(".cite-modal-body");
     body.innerHTML = "";
-    var clone = card.cloneNode(true);
-    clone.removeAttribute("id");
-    clone.classList.remove("hide");
-    body.appendChild(clone);
+    var snips = citeSnipsFor(id);
+    if (snips.length) {
+      var host = document.createElement("div");
+      host.className = "cite-snips";
+      snips.forEach(function (sn) { host.appendChild(buildSnipBox(sn)); });
+      body.appendChild(host);
+      var det = document.createElement("details");
+      det.className = "cite-full";
+      var sm = document.createElement("summary");
+      sm.textContent = "查看来源卡与完整摘录";
+      det.appendChild(sm);
+      var clone = card.cloneNode(true);
+      clone.removeAttribute("id");
+      clone.classList.remove("hide");
+      det.appendChild(clone);
+      body.appendChild(det);
+    } else {
+      var clone2 = card.cloneNode(true);
+      clone2.removeAttribute("id");
+      clone2.classList.remove("hide");
+      body.appendChild(clone2);
+    }
     citeModal.classList.add("show");
     citeMask.classList.add("show");
     document.body.style.overflow = "hidden";
@@ -3236,14 +3404,28 @@ PAGE_JS = """
   var search = $(".lib-search");
   if (search) search.addEventListener("input", function () { kw = search.value.trim().toLowerCase(); applyFilter(); });
 
-  /* ===== 8. 过程回顾条：检索步骤展开 ===== */
-  var pStep = $("#p-step-search");
-  var pDetail = $("#p-detail");
-  if (pStep && pDetail) {
-    function toggleDetail() { pDetail.classList.toggle("show"); }
-    pStep.addEventListener("click", toggleDetail);
-    pStep.addEventListener("keydown", function (e) {
-      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggleDetail(); }
+  /* ===== 8. 过程回顾条：四步都可展开（1.0.10 反馈-511）===== */
+  $$(".p-step.expandable").forEach(function (step) {
+    var target = document.getElementById(step.getAttribute("data-detail") || "");
+    if (!target) return;
+    function toggleStep() {
+      var open = !target.classList.contains("show");
+      target.classList.toggle("show", open);
+      step.setAttribute("aria-expanded", open ? "true" : "false");
+    }
+    step.addEventListener("click", toggleStep);
+    step.addEventListener("keydown", function (e) {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggleStep(); }
+    });
+  });
+  var pLogBtn = $(".p-log-btn");
+  if (pLogBtn) {
+    pLogBtn.addEventListener("click", function () {
+      var target = document.getElementById("p-detail-1");
+      var step = $(".p-step[data-detail='p-detail-1']");
+      if (!target) return;
+      target.classList.add("show");
+      if (step) step.setAttribute("aria-expanded", "true");
     });
   }
 
@@ -3722,6 +3904,7 @@ def _prescan_config_option(argv: List[str]) -> Optional[str]:
 
 
 def main() -> None:
+    ensure_utf8_stdio()
     apply_config(load_config(_prescan_config_option(sys.argv[1:])))
 
     parser = argparse.ArgumentParser(description=brand_text("argparse_desc"))

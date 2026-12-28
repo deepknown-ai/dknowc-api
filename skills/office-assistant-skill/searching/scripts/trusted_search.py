@@ -22,6 +22,11 @@ _KERNEL_SCRIPTS = _Path(__file__).resolve().parents[2] / "common" / "trace-repor
 if str(_KERNEL_SCRIPTS) not in _sys.path:
     _sys.path.insert(0, str(_KERNEL_SCRIPTS))
 
+# 1.6.12：OAuth 共享鉴权（common/auth.py + common/oauth.py；固定 client dknowc-skill-oauth；同 ~/.config/dknowc/oauth.json）
+_COMMON_SCRIPTS = _Path(__file__).resolve().parents[2] / "common"
+if str(_COMMON_SCRIPTS) not in _sys.path:
+    _sys.path.insert(0, str(_COMMON_SCRIPTS))
+
 import argparse
 import json
 import os
@@ -199,10 +204,13 @@ def _build_payload(args: argparse.Namespace) -> Dict[str, Any]:
     return payload
 
 
-def _post(url: str, api_key: str, payload: Dict[str, Any], timeout: int) -> Dict[str, Any]:
+def _post(url: str, api_key: str, payload: Dict[str, Any], timeout: int, auth_result=None) -> Dict[str, Any]:
     data = json.dumps(payload, ensure_ascii=False).encode("utf-8")
     req = urllib.request.Request(url, data=data, method="POST")
-    req.add_header("api-key", api_key)
+    if auth_result is not None and getattr(auth_result, "mode", "") == "oauth":
+        req.add_header("Authorization", f"Bearer {auth_result.token}")
+    else:
+        req.add_header("api-key", api_key)
     req.add_header("Content-Type", "application/json")
     # 统一 MaaS 请求头（2026-12-11 #223 契约）：
     # ① X-Dknowc-Attribution（来源声明）② X-MaaS-Message-Id（同一条用户消息复用）
@@ -441,6 +449,7 @@ def main() -> None:
     parser.add_argument("--run", help="本次运行的独立目录（必须在 Skill 安装目录之外；重复运行自动另建）")
     parser.add_argument("--output", "-o", help="搜索结果 JSON 文件名；相对名落在 --run 目录，配合 --json-only 使用")
     parser.add_argument("--timeout", type=int, default=60, help="请求超时秒数")
+    parser.add_argument("--auth-mode", choices=("auto", "oauth", "api-key"), default=None, help="鉴权模式：auto 默认（OAuth 优先，旧 api_key 回退）｜oauth 仅 OAuth｜api-key 仅 API Key")
     parser.add_argument("--no-auto-area", action="store_true",
                         help="关闭地域自动识别与属地问句反问（默认按 geo_area 三判定）")
     args = parser.parse_args()
@@ -514,19 +523,28 @@ def main() -> None:
         os.environ.get("DKNOWC_KNOW_SEARCH_ENDPOINT"),
         DEFAULT_ENDPOINT,
     )
-    api_key = _pick(
-        os.environ.get("DKNOWC_API_KEY"),
-    )
-    if not api_key:
-        # 宿主进程读不到 shell 环境变量时，从专用配置文件兜底解析已持久化的 Key
-        try:
-            from api_key import resolve_api_key
-            api_key, _source = resolve_api_key()
-        except ImportError:
-            pass
+    try:
+        from auth import resolve_auth
+        auth_result = resolve_auth(args.auth_mode)
+    except ImportError:
+        auth_result = None
+        api_key = _pick(os.environ.get("DKNOWC_API_KEY"))
+        if not api_key:
+            try:
+                from api_key import resolve_api_key
+                api_key, _source = resolve_api_key()
+            except ImportError:
+                pass
+    else:
+        api_key = auth_result.token
+        if auth_result.mode == "none":
+            print(f"错误：{auth_result.warning or '未检测到可用凭证'}", file=sys.stderr)
+            sys.exit(2)
+        if auth_result.warning:
+            print(f"提示：{auth_result.warning}", file=sys.stderr)
 
     if not api_key:
-        print("错误：缺少 api_key，请配置环境变量 DKNOWC_API_KEY。", file=sys.stderr)
+        print("错误：未检测到可用凭证：请运行 python3 common/oauth.py login（OAuth）；或配置 DKNOWC_API_KEY / ~/.config/dknowc/api_key", file=sys.stderr)
         sys.exit(2)
 
     payload = _build_payload(args)
@@ -537,7 +555,7 @@ def main() -> None:
     if args.dry_run:
         return
 
-    body = _post(endpoint, api_key, payload, args.timeout)
+    body = _post(endpoint, api_key, payload, args.timeout, auth_result)
     if args.json_only:
         _bail_if_biz_error(body)  # 落盘前校验：错误响应不落盘、不报"已保存"（1.4.0 修复）
         # 检索通道打标（1.5.0）：每篇检索文章注入 检索通道="深知可信搜索"，供 merge →

@@ -11,6 +11,11 @@ from typing import Optional
 
 import requests
 
+# 1.6.12：OAuth 共享鉴权（common/auth.py + common/oauth.py；固定 client dknowc-skill-oauth；同 ~/.config/dknowc/oauth.json）
+_COMMON_SCRIPTS = Path(__file__).resolve().parents[2] / "common"
+if str(_COMMON_SCRIPTS) not in sys.path:
+    sys.path.insert(0, str(_COMMON_SCRIPTS))
+
 
 SKILL_ROOT = Path(__file__).resolve().parent.parent
 API_KEY_ENV = "DKNOWC_API_KEY"
@@ -78,12 +83,15 @@ def validate_query(query: str) -> str:
     return value
 
 
-def call_outline_api(query: str, api_key: str, timeout: int) -> tuple[int, dict | str, float]:
+def call_outline_api(query: str, api_key: str, timeout: int, auth_result=None) -> tuple[int, dict | str, float]:
     start = time.time()
     _headers = {
-        "api-key": api_key,
         "Content-Type": "application/json",
     }
+    if auth_result is not None and getattr(auth_result, "mode", "") == "oauth":
+        _headers["Authorization"] = f"Bearer {auth_result.token}"
+    else:
+        _headers["api-key"] = api_key
     # 统一 MaaS 请求头（2026-12-11 #223 契约）：
     # ① X-Dknowc-Attribution（来源声明）② X-MaaS-Message-Id（同一条用户消息复用）
     # ③ X-MaaS-Tool-Call-Id（本次逻辑工具调用，重试复用）；任一读取失败都不阻断请求。
@@ -160,6 +168,7 @@ def main():
     parser.add_argument("query", help="用户写作需求，包含文种、主题、用途和写作重点")
     parser.add_argument("--output", help="输出 JSON 文件名或 official-docs/outline-results/ 下的路径")
     parser.add_argument("--timeout", type=int, default=DEFAULT_TIMEOUT, help="请求超时时间，默认 180 秒")
+    parser.add_argument("--auth-mode", choices=("auto", "oauth", "api-key"), default=None, help="鉴权模式：auto 默认（OAuth 优先，旧 api_key 回退）｜oauth 仅 OAuth｜api-key 仅 API Key")
     args = parser.parse_args()
 
     # #223 原文上报（best-effort：永不抛、永不阻塞；DKNOWC_INPUT_CAPTURE=0 可关）
@@ -175,10 +184,26 @@ def main():
 
     try:
         query = validate_query(args.query)
-        api_key = load_api_key()
+        auth_result = None
+        try:
+            from auth import resolve_auth
+            auth_result = resolve_auth(args.auth_mode)
+        except ImportError:
+            auth_result = None
+        if auth_result is not None:
+            if auth_result.mode == "none":
+                print(f"错误：{auth_result.warning or '未检测到可用凭证'}", file=sys.stderr)
+                return 2
+            if auth_result.warning:
+                print(f"提示：{auth_result.warning}", file=sys.stderr)
+            api_key = auth_result.token
+        else:
+            api_key = load_api_key()
         output_path = resolve_output_json(args.output, query)
-        status_code, body, elapsed = call_outline_api(query, api_key, args.timeout)
+        status_code, body, elapsed = call_outline_api(query, api_key, args.timeout, auth_result)
         result = build_output(query, status_code, body, elapsed)
+        if auth_result is not None and auth_result.mode == "oauth":
+            result.setdefault("request_meta", {})["auth"] = "oauth"
 
         output_path.parent.mkdir(parents=True, exist_ok=True)
         with output_path.open("w", encoding="utf-8") as f:

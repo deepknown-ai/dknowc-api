@@ -1,5 +1,13 @@
 # 更新日志
 
+## 2026-12-24 1.6.12 同步（GitHub Public 版）
+
+- OAuth 登录接入：新增 `common/oauth.py` + `common/auth.py`（固定 Public Client `dknowc-skill-oauth`、PKCE S256、动态 loopback、共享 `~/.config/dknowc/oauth.json` 0600）；六个检索入口 `--auth-mode auto|oauth|api-key`；`initialize.py` 增 `auth_mode`/`oauth`/`oauth_login_command`、`api_key_source="oauth"`。
+- OAuth 引导顺序：`auth_mode=none` 必须先走 OAuth；MCP `create_api_key` 仅作 OAuth 不可用/拒绝/无浏览器的回退。
+- 内核 1.0.10 rev3：保留 0511 过程条四步 / 0512 弹窗片段+高亮 / 0525 UTF-8；回退 0513/0526（专库已引用卡摘录默认展开、未引用材料全量段落 = 1.0.9 展示）。
+- 平台方人名清理（oauth docstring「平台确认」）。
+- 版本号 1.6.12（188 文件）。
+
 ## 2026-12-23 1.6.10 同步（GitHub Public 版）
 
 - 内核 **1.0.9 rev2**：自检证据带集合外 `[n]` 且无一命中 → exit 13（`unknown_material_id`）；1.0.8 起 `--output` 必须落在 run 目录内（run 外绝对路径 / `../` → exit 2）。
