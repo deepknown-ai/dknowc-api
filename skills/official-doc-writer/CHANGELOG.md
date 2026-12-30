@@ -1,5 +1,11 @@
 # 更新日志
 
+## 2026-12-30 深知公文写作 3.10.3 GitHub Public 版同步
+
+- `skills/official-doc-writer/` 3.10.2 → **3.10.3**：默认可信搜索优先编排（任务拆解、多 query/多地域并发、即时落盘、合并去重排序、内容/章节级覆盖审计、最多 2 轮定向补搜）；宿主可用 WebSearch 补搜先于深度；深度搜索 V2 仅作最后兜底（默认 1–3 条缺口方向，`deep-query/v3` 移除）；新增 `scripts/trusted_orchestrator.py`。
+- 审核阻断与返修：额度耗尽整批立即停批（不重试/不补搜/不深搜，退出码 2）；非额度技术失败路预算内单独串行重试一次，重试仍失败/限流后仍失败为不可恢复技术失败（退出码 3）；429/限流文本识别后降 3 并发、再次或初始 ≤3 时逐路串行；**并发硬上限 4**（CLI `--concurrency` 与计划 JSON 均强制钳制，report 记录 requested/actual/cap/clamped）；深搜独立 `--deep-timeout` 默认 600s，深搜/转换沿用同方向 purpose；workdir `resolve()+relative_to()` 严格包含；默认 `report.json`、`--report` 相对 Skill 根；默认 `max_calls=12`；`--search-area`→`--service-area`；OAuth 口径统一为“OAuth 登录态或旧 API Key（OAuth 优先）”；C8 文案/docstring 清理。
+- 文档/测试同步：`skills/official-doc-writer/README.md`、`CHANGELOG.md` 更新；根 README 资产映射表版本更新为 3.10.3。
+
 ## 2026-12-30 3.10.2 同步（GitHub Public 版）
 
 - **C9 OAuth-only**：删除 `scripts/register.mjs` 及全部非 OAuth 开通入口/话术；仅保留 OAuth 授权（旧 API Key 兼容）；`initialize.py` 不再输出 registration 字段。
