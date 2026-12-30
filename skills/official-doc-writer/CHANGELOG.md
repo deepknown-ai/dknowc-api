@@ -1,5 +1,14 @@
 # 更新日志
 
+## 2026-12-30 3.10.2 同步（GitHub Public 版）
+
+- **C9 OAuth-only**：删除 `scripts/register.mjs` 及全部非 OAuth 开通入口/话术；仅保留 OAuth 授权（旧 API Key 兼容）；`initialize.py` 不再输出 registration 字段。
+- **OAuth 方案二**：新增 `scripts/bootstrap.py`——首次实际检索同回合自动授权（initialize → onboarding 短授权卡 → oauth.py login → 复检；state ready/needs_auth/authorizing/authorized；末行 JSON；取消/超时/失败 exit0；抑制标记 + `--retry`；能力咨询只显示卡）；`initialize.py` 新增统一 `onboarding` schema（模糊权益口径 + 入口），`guide_message` 缩为短卡。
+- **DW-0629**：`format_check.py` `SIGN_ORG_TAIL` 补「组」，修复「青禾交付组」等合理署名被误判缺失；中心仍通过、真正缺失署名仍报错。
+- **S11**：移除 `oauth.py` 的 `token` 调试子命令（不再有任何子命令打印 access token）；OAuth 写盘失败仅给路径/原因 + 重新授权指引。
+- **内核 1.0.11**：`render_trace_html.py` 等 5 脚本继承 1.0.11。
+- 文档/测试同步：新增 OAuth 自动授权与短卡规则；测试 15 套 479/479。
+
 ## 2026-12-25 3.10.1 同步（GitHub Public 版）
 
 - **标题与内容同段 → 自动拆段**：`一、标题。内容…` / `（一）标题。内容…`（Markdown 标题行或纯文本同段）→ 标题段（一级黑体 / 二级楷体）+ 正文段（仿宋），均首行缩进 2 字符、两端对齐；不再出现同段混用黑体+仿宋。
