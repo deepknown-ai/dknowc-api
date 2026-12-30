@@ -2,6 +2,11 @@
 
 本仓记录深知 MaaS 公开接口文档与示例的对外可见变化。接口契约以 [docs/apis/all.md](docs/apis/all.md) 与线上文档站为准，接口增减先更新该目录。
 
+## 2026-12-30 法律助手 1.1.1 GitHub Public 版同步
+
+- `skills/legal-assistant/` 1.1.0 → **1.1.1**：**C9** 仅 OAuth 授权登录开通（移除 `register_key.mjs` 与手机号验证码/MCP 注册入口，旧 API Key 仅兼容读取）；**S11** OAuth 写盘失败中文重试指引（不打印 token）；**OAuth 方案二** 首次实际检索自动授权（`bootstrap.py --auto-login --json`，统一 `onboarding` 短授权卡、同回合授权/复检、冷却/`--retry`、能力咨询只出卡）；移除 `oauth.py token` 子命令；**内核 1.0.11**（DW-0596/0603 收编）；1.1.1 复核整改与回归 601 项通过。
+- `README.md` 资产映射表 legal-assistant 版本更新为 1.1.1；`skills/legal-assistant/README.md`、`CHANGELOG.md` 同步更新。
+
 ## 2026-12-30 可信搜索 1.9.1 GitHub Public 版同步
 
 - `skills/trusted-search/` 1.9.0 → **1.9.1**：**OAuth 交互方案二**（首次实际检索先展示短授权卡，并在同一回合通过 `scripts/bootstrap.py --auto-login --json` 自动拉起 OAuth、完成复检；能力咨询只展示授权卡、不自动弹浏览器；取消/超时/失败不阻断）；**C9 仅 OAuth 注册**（移除 `register_key.mjs` 与手机号/短信验证码/领题/MCP 取 Key 回退；既有 API Key 继续可用，不生成新 Key；`oauth.py` 删除 `token` 子命令）；**内核 1.0.11**（引用原文依据定位、扫描件/附件回看与限定徽标）；DW-0583 登录态刷新误判、DW-0604 交付落点、DW-0607 版本自检、DW-0624 授权超时提示、DW-0625 调用说明等修复。
