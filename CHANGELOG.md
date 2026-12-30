@@ -1,5 +1,10 @@
 # 更新日志
 
+## 2026-12-30 可信搜索 1.9.2 GitHub Public 版同步
+
+- `skills/trusted-search/` 1.9.1 → **1.9.2**：新增检索编排（单值地域拆路、policy/data/case 三路并发、覆盖审计、首轮 + 1 次补搜、非额度失败串行重试一次、quota 整批停）；默认可信优先、宿主 WebSearch 补搜（provider-neutral）、深搜仅低覆盖/关键缺口最后兜底；用户可读分组标签；OAuth 回调结果页与发布检查器 data URI 规则同步。
+- `README.md` 资产映射表 trusted-search 版本更新为 1.9.2；`skills/trusted-search/README.md`、`CHANGELOG.md` 同步更新。
+
 ## 2026-12-30 可信PPT 1.8.1 GitHub Public 版同步
 
 - `skills/ppt-assistant/` 1.8.0 → **1.8.1**：**C9 OAuth-only**（删除 `register_key.mjs` 与手机号/验证码/注册通行码及旧确认话术，OAuth 为唯一注册入口，旧 API Key 继续可读不删）；**OAuth 方案二**（`scripts/bootstrap.py --auto-login --json` 首次实际检索同回合短授权卡+自动授权+复检；`initialize.onboarding` 五字段短卡；能力咨询只出卡不弹；取消/超时/失败 exit0 不阻断并抑制重复弹、`--retry` 重试）；**S11/S12**（移除 `oauth.py token` 子命令；写盘失败只回重试指引、不输出明文）；**DOC-01**；**渲染内核 1.0.11**（`render_trace_html.py` 238,056 B / `508d57f6…`，contract 1.0.11）。

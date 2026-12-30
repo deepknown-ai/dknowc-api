@@ -1,5 +1,14 @@
 # 更新日志
 
+## 2026-12-30 更新（1.9.2）
+
+- **检索编排**：新增 `scripts/search_orchestrator.py`，多地域按单值地域逐地拆路（policy / data / case 三路），复用 `search_batch.py` 并发与 `merge_search_results.py` 合并去重；做地域、关键词、标题与有效证据覆盖审计，缺口才有限补搜（首轮 + 1 次补搜，`--max-rounds 2`）。
+- **失败与额度语义**：非额度失败路单独串行重试一次；`quota_exhausted=true` 整批立即停止且不重试。
+- **默认路由**：多地域/复杂问题先逐地可信检索 + 覆盖审计；仍缺地域/基层/专业主题证据时，由执行 Skill 的宿主 Agent 使用其可用 WebSearch 补搜（不指定提供方；MaaS `searchChannel=webSearch` 仅可选 API/回退）；深搜仅低覆盖/关键缺口最后兜底，用户明确要求深搜时直接调用。
+- **用户可见分组标签**：合并与报告分组使用内容标签（如“政策依据·北京市”“补充检索”），不把程序路由名或文件名带入报告/HTML。
+- **OAuth 回调结果页**：`scripts/oauth.py` 增加统一自包含结果页（成功/取消/错误等）与安全响应头（`Cache-Control: no-store`、`Referrer-Policy: no-referrer`、`X-Content-Type-Options: nosniff`），不改 OAuth 协议。
+- **验证**：trusted 24/24 测试文件通过；OAuth 回调一致性 81/81；`check_release` GATE-PASS。
+
 ## 2026-12-30 更新（1.9.1）
 
 - **OAuth 交互方案二**：首次实际检索且未授权时，先展示短授权卡，并在**同一回合**通过 `scripts/bootstrap.py --auto-login --json` 自动拉起 OAuth、完成复检；能力咨询只展示授权卡、不自动弹浏览器；已授权不重复弹；取消/超时/失败不阻断。
