@@ -1,5 +1,10 @@
 # 更新日志
 
+## 2026-12-30 税务助手 1.1.1 GitHub Public 版同步
+
+- `skills/tax-assistant/` 1.1.0 → **1.1.1**：**C9 只用 OAuth 注册/开通**（移除 `register_key.mjs` 与手机号/短信/注册通行码/旧两步确认话术）；**OAuth onboarding 方案二**（`scripts/bootstrap.py --auto-login --json`、统一 `onboarding` 短授权卡、首次实际检索自动授权、取消/超时/失败不阻断、能力咨询不弹、已授权不重复弹）；**移除 `oauth.py token` 子命令**；DOC-01 删除失效 `--no-trim-uncited`；S11 写盘失败指引；内核 **1.0.11**（renderer `508d57f6…`）。包 SHA-256 `6b4b57c08b0e467ffcbc2eea2bfade8b720692569dd7bc1898f37c48f1ce5576`。
+- `README.md` 资产映射表 tax-assistant 版本更新为 1.1.1；`skills/tax-assistant/README.md`、`CHANGELOG.md` 同步更新。
+
 本仓记录深知 MaaS 公开接口文档与示例的对外可见变化。接口契约以 [docs/apis/all.md](docs/apis/all.md) 与线上文档站为准，接口增减先更新该目录。
 
 ## 2026-12-30 法律助手 1.1.1 GitHub Public 版同步

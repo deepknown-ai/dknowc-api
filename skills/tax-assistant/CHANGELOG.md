@@ -1,5 +1,14 @@
 # 更新日志
 
+## 2026-12-30 更新（1.1.1）
+
+- **C9 只用 OAuth 注册/开通**：删除 `scripts/register_key.mjs` 及全部手机号+短信验证码注册链路/话术；新用户只走 OAuth，既有老用户 API Key 仅兼容；`initialize` 不再输出注册脚本/Node 注册字段。
+- **OAuth onboarding 方案二**：新增 `scripts/bootstrap.py --auto-login --json`（initialize → 短授权卡 → OAuth login → 复检；state=ready/needs_auth/authorizing/authorized；取消/超时/失败 exit 0 不阻断；能力咨询只显示卡不弹、已授权不重复弹、取消/超时后不自动反复弹）；`initialize.py` 加统一 `onboarding` 短卡（benefits 模糊口径 + 平台权益入口）；移除旧两步确认话术。
+- **移除 `oauth.py token` 调试子命令**（不输出 access token）；保留 `login/status/refresh/logout`。
+- **DOC-01 / S11 修复**：删除不存在的 `--no-trim-uncited` 参数；OAuth 写盘失败只给路径+重试指引、不打印 token；同步 OAuth-only 文档/测试。
+- **内核 1.0.11**：`render_trace_html.py` 换为正式 1.0.11（`508d57f6…`），`--contract` → kernel_version 1.0.11；5 内核脚本一致。
+- 对应包 `dknowc-tax-assistant-github-v1.1.1.zip`（SHA-256 `6b4b57c08b0e467ffcbc2eea2bfade8b720692569dd7bc1898f37c48f1ce5576`）。
+
 ## 2026-12-25 更新（1.1.0）
 
 - 报告内核升至 **1.0.10 rev4（方案 A）**（`--contract` → kernel_version 1.0.10）：引用弹窗改为上下对照卡（正文引用处完整句 → 原文依据 → 上下文默认折叠 → 同角标多引用折叠，无 `<mark>` 黄底/加粗）；保留 0511 过程条四步、0512 弹窗片段（含 rev2 markdown 修复）、0525 UTF-8；撤回 0513/0526（知识专库恢复 1.0.9 默认展示）。其余 4 内核同 rev1。
