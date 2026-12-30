@@ -2,6 +2,11 @@
 
 本仓记录深知 MaaS 公开接口文档与示例的对外可见变化。接口契约以 [docs/apis/all.md](docs/apis/all.md) 与线上文档站为准，接口增减先更新该目录。
 
+## 2026-12-30 可信搜索 1.9.1 GitHub Public 版同步
+
+- `skills/trusted-search/` 1.9.0 → **1.9.1**：**OAuth 交互方案二**（首次实际检索先展示短授权卡，并在同一回合通过 `scripts/bootstrap.py --auto-login --json` 自动拉起 OAuth、完成复检；能力咨询只展示授权卡、不自动弹浏览器；取消/超时/失败不阻断）；**C9 仅 OAuth 注册**（移除 `register_key.mjs` 与手机号/短信验证码/领题/MCP 取 Key 回退；既有 API Key 继续可用，不生成新 Key；`oauth.py` 删除 `token` 子命令）；**内核 1.0.11**（引用原文依据定位、扫描件/附件回看与限定徽标）；DW-0583 登录态刷新误判、DW-0604 交付落点、DW-0607 版本自检、DW-0624 授权超时提示、DW-0625 调用说明等修复。
+- `README.md` 资产映射表 trusted-search 版本更新为 1.9.1；`skills/trusted-search/README.md`、`CHANGELOG.md` 同步更新。
+
 ## 2026-12-25 税务助手 1.1.0 GitHub Public 版同步
 
 - `skills/tax-assistant/` 1.0.13 → **1.1.0**：报告内核 **1.0.10 rev4（方案 A）**（引用弹窗：正文引用处完整句 → 原文依据 → 上下文折叠 → 同角标多引用折叠，无 mark）；OAuth 正式接入（PKCE + 动态 loopback、`--auth-mode auto|oauth|api-key`、`oauth.json` 0600、老 API Key 回退不删）；OAuth 话术对齐 trusted 1.9.0（统一「深知可信知识服务」、口语 4 段/两步确认/删末句/新积分口径+注销披露）；input-capture 补齐（version/conversationId 自动、专用 Key 顺序、去 gateway_key、OAuth-only skipped_no_capture_key）；policy-filter/versions/content ret 0/1 兼容；12366 外部网页标题/正文清洗、咨询答复仅参考不可作正文依据；merge 外部不同 URL 不近似误并。
